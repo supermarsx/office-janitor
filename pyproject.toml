@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "office-janitor"
 description = "Utility for detecting, planning, and scrubbing Microsoft Office installations."
-readme = { file = "README.md", content-type = "text/markdown" }
+readme = { file = "readme.md", content-type = "text/markdown" }
 requires-python = ">=3.9"
-license = { file = "LICENSE" }
+license = { file = "license.md" }
 authors = [{ name = "Office Janitor Contributors" }]
 classifiers = [
     "Development Status :: 3 - Alpha",

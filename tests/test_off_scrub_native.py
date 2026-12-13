@@ -257,7 +257,12 @@ def test_quiet_suppresses_info_logging(monkeypatch, caplog):
     caplog.set_level(logging.INFO, logger=logging_ext.HUMAN_LOGGER_NAME)
     rc = off_scrub_native.main(["c2r", "OffScrubC2R.vbs", "/QUIET", "ALL"])
     assert rc == 0
-    assert not [record for record in caplog.records if record.levelno == logging.INFO]
+    # The legacy switch suppresses the human channel, not JSON telemetry.
+    assert not [
+        record
+        for record in caplog.records
+        if record.name == logging_ext.HUMAN_LOGGER_NAME and record.levelno == logging.INFO
+    ]
 
 
 def test_no_reboot_suppresses_recommendations(monkeypatch):

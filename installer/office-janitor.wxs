@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Office Janitor" Manufacturer="supermarsx" Version="$(var.PackageVersion)"
+           ProductCode="$(var.ProductCode)" UpgradeCode="25C09E5A-FE06-48A4-9E37-89FA89C52771"
+           Scope="perMachine">
+    <SummaryInformation Description="Office Janitor command-line utility" />
+    <MajorUpgrade DowngradeErrorMessage="A newer Office Janitor version is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/supermarsx/office-janitor" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Office Janitor">
+        <Component Id="Janitor" Guid="BC34B688-D89E-4AB8-B585-077CA0C6E40C" Bitness="always64">
+          <File Id="JanitorExe" Source="$(var.Dist)\office-janitor.exe" KeyPath="yes" />
+          <Environment Id="AddJanitorToPath" Name="PATH" Value="[INSTALLFOLDER]"
+                       Action="set" Part="last" Permanent="no" System="yes" />
+        </Component>
+        <Component Id="Documentation" Guid="6EA4E44A-9859-4CBE-98B9-F4E9F36F204A" Bitness="always64">
+          <File Id="License" Source="license.md" KeyPath="yes" />
+          <File Id="ConfigurationExample" Source="config.example.json" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Application" Title="Office Janitor" Level="1">
+      <ComponentRef Id="Janitor" />
+      <ComponentRef Id="Documentation" />
+    </Feature>
+  </Package>
+</Wix>

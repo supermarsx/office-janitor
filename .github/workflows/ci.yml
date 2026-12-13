@@ -168,6 +168,33 @@ jobs:
         run: |
           Copy-Item config.example.json dist/
 
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install WiX and bundle extension
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          wix extension add -g WixToolset.Bal.wixext/5.0.2
+
+      - name: Build Windows installers and Chocolatey package
+        shell: pwsh
+        run: ./scripts/package-windows.ps1 -Version '${{ steps.version.outputs.version }}'
+
+      - name: Smoke-test MSI, setup EXE and local Chocolatey package
+        shell: pwsh
+        run: ./scripts/smoke-windows-packages.ps1 -Version '${{ steps.version.outputs.version }}'
+
+      - name: Upload Windows installer logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: office-janitor-installer-logs
+          path: ${{ runner.temp }}/oj-*.log
+          if-no-files-found: ignore
+
       - name: Calculate SHA256 hash
         id: hash
         shell: pwsh
@@ -176,24 +203,8 @@ jobs:
           echo "exe_hash=$hash" >> $env:GITHUB_OUTPUT
           echo "SHA256: $hash"
 
-      - name: Generate checksums file
-        shell: pwsh
-        working-directory: dist
-        run: |
-          $files = @(
-            "office-janitor.exe",
-            (Get-ChildItem "*.tar.gz" | Select-Object -First 1).Name,
-            (Get-ChildItem "*.whl" | Select-Object -First 1).Name,
-            "config.example.json"
-          )
-          $checksums = foreach ($file in $files) {
-            if (Test-Path $file) {
-              $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
-              "$hash  $file"
-            }
-          }
-          $checksums | Out-File -Encoding utf8 checksums.sha256
-          Get-Content checksums.sha256
+      - name: Generate checksums and verify required release assets
+        run: python scripts/release_checksums.py write dist "${{ steps.version.outputs.version }}"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -201,6 +212,10 @@ jobs:
           name: office-janitor-build
           path: |
             dist/office-janitor.exe
+            dist/office-janitor-setup.exe
+            dist/office-janitor.msi
+            dist/*.nupkg
+            dist/SHA256SUMS.txt
             dist/*.tar.gz
             dist/*.whl
             dist/config.example.json
@@ -225,11 +240,18 @@ jobs:
           name: office-janitor-build
           path: artifacts/
 
+      - name: Verify the exact downloaded assets before publishing
+        run: python3 scripts/release_checksums.py verify artifacts "${{ needs.build.outputs.version }}"
+
       - name: Create rolling release tag
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION="${{ needs.build.outputs.version }}"
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "A newer main commit exists; refusing to publish this build."
+            exit 1
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag -a "$VERSION" -m "Rolling release $VERSION"
@@ -267,6 +289,9 @@ jobs:
 
             ### Downloads
             - **Windows executable**: `office-janitor.exe` (portable, no installation required)
+            - **Windows setup**: `office-janitor-setup.exe` (interactive; embeds the same MSI)
+            - **Windows Installer**: `office-janitor.msi` (x64, machine-wide)
+            - **Chocolatey**: download the `.nupkg`, then run `choco install office-janitor --source <download-folder>` from an elevated shell.
             - **Python package**: Available on PyPI (`pip install office-janitor`)
             - **Config template**: `config.example.json`
 
@@ -276,16 +301,22 @@ jobs:
             scoop bucket add office-janitor https://github.com/${{ github.repository }}
             scoop install office-janitor
 
-            # Winget
-            winget install ${{ github.repository_owner }}.office-janitor
+            # WinGet: from a clone of this repo, with LocalManifestFiles enabled
+            winget install --manifest winget/supermarsx.office-janitor/latest
             ```
 
             ### Checksums (SHA256)
+            See `SHA256SUMS.txt` for hashes of all release files.
             ```
             ${{ needs.build.outputs.exe_hash }}  office-janitor.exe
             ```
+          fail_on_unmatched_files: true
           files: |
             artifacts/office-janitor.exe
+            artifacts/office-janitor-setup.exe
+            artifacts/office-janitor.msi
+            artifacts/*.nupkg
+            artifacts/SHA256SUMS.txt
             artifacts/*.tar.gz
             artifacts/*.whl
             artifacts/config.example.json
@@ -362,7 +393,7 @@ jobs:
                 }
               }
             },
-            "notes": "Run with administrator privileges: sudo office-janitor"
+            "notes": "Run Office Janitor from an elevated terminal for Office operations."
           }
           EOF
 

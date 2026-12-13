@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle Name="Office Janitor Setup" Manufacturer="supermarsx" Version="$(var.PackageVersion)"
+          UpgradeCode="C8574DBA-EBE2-4298-BA75-E0C5F4555864">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense"
+        LicenseUrl="https://github.com/supermarsx/office-janitor/blob/main/license.md" />
+    </BootstrapperApplication>
+    <Chain>
+      <MsiPackage SourceFile="$(var.Dist)\office-janitor.msi" Compressed="yes" Vital="yes" />
+    </Chain>
+  </Bundle>
+</Wix>
