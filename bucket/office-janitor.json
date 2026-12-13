@@ -1,13 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json",
-  "version": "26.21",
+  "version": "26.22",
   "description": "Comprehensive Office uninstaller, scrubber, repair and installation tool",
   "homepage": "https://github.com/supermarsx/office-janitor",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/supermarsx/office-janitor/releases/download/26.21/office-janitor.exe",
-      "hash": "4dfed9956a4fb2e68775c370e4b9d12041ae4edfead8112ffdf257450d3b2fdf"
+      "url": "https://github.com/supermarsx/office-janitor/releases/download/26.22/office-janitor.exe",
+      "hash": "4d46576f172c3ef08c9c19b543f61ffa1fab7a2187b2e694720b9293e1bd361c"
     }
   },
   "bin": "office-janitor.exe",
@@ -19,5 +19,5 @@
       }
     }
   },
-  "notes": "Run with administrator privileges: sudo office-janitor"
+  "notes": "Run Office Janitor from an elevated terminal for Office operations."
 }
