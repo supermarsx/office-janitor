@@ -60,3 +60,11 @@ footer { margin-top:3rem; padding-top:.7rem; border-top:1px solid var(--edge); }
 .doc figure { margin: 1.1rem 0 1.8rem; }
 .doc figure img { display: block; border: 1px solid var(--edge); }
 .doc figcaption { margin-top: .55rem; font-size: .9rem; }
+
+/* Capability matrix: keep the scroll inside the comparison on narrow screens. */
+.compare-scroll { max-width:100%; overflow-x:auto; }
+.compare-matrix { display:table; width:100%; min-width:45rem; }
+.compare-matrix caption { text-align:left; font-weight:700; padding:.45rem 0; }
+.compare-matrix th small { display:block; font-size:.8em; font-weight:400; margin-top:.15rem; }
+.compare-matrix th:not(:first-child), .compare-matrix td { text-align:center; }
+.compare-matrix td { vertical-align:middle; }

@@ -189,6 +189,7 @@ jobs:
         run: ./scripts/test-install-portable.ps1
 
       - name: Smoke-test MSI, setup EXE and local Chocolatey package
+        timeout-minutes: 18
         shell: pwsh
         run: ./scripts/smoke-windows-packages.ps1 -Version '${{ steps.version.outputs.version }}'
 

@@ -6,8 +6,46 @@
 from __future__ import annotations
 
 import argparse
+import sys
+
+import pytest
 
 from office_janitor import cli_help
+
+
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        (["--help"], "usage:"),
+        (["install", "--help"], "usage:"),
+        (["--version"], "1.0.0 (test)"),
+    ],
+)
+def test_information_flags_exit_without_reading_console(
+    arguments: list[str],
+    expected: str,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Information flags must exit even when stdin still looks like a console."""
+
+    class ConsoleInput:
+        def isatty(self) -> bool:
+            return True
+
+    def unexpected_input() -> str:
+        pytest.fail("Information flags must not wait for Enter.")
+
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+    monkeypatch.setattr(sys, "stdin", ConsoleInput())
+    monkeypatch.setattr("builtins.input", unexpected_input)
+    parser = cli_help.build_arg_parser(version_info={"version": "1.0.0", "build": "test"})
+
+    with pytest.raises(SystemExit) as result:
+        parser.parse_args(arguments)
+
+    assert result.value.code == 0
+    assert expected in capsys.readouterr().out
 
 
 class TestBuildArgParser:

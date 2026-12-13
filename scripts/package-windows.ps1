@@ -52,7 +52,19 @@ try {
 `$ErrorActionPreference = 'Stop'
 `$msi = Join-Path `$PSScriptRoot 'office-janitor.msi'
 if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne 'X64') { throw 'Office Janitor requires x64 Windows.' }
-if ((Get-FileHash -LiteralPath `$msi -Algorithm SHA256).Hash -cne '$expectedHash') { throw 'Embedded MSI checksum mismatch.' }
+# Chocolatey's embedded PowerShell host need not expose Get-FileHash.
+`$sha256 = [Security.Cryptography.SHA256]::Create()
+try {
+    `$stream = [IO.File]::OpenRead(`$msi)
+    try {
+        `$actualHash = [BitConverter]::ToString(`$sha256.ComputeHash(`$stream)).Replace('-', '')
+    } finally {
+        `$stream.Dispose()
+    }
+} finally {
+    `$sha256.Dispose()
+}
+if (`$actualHash -cne '$expectedHash') { throw 'Embedded MSI checksum mismatch.' }
 Install-ChocolateyInstallPackage -PackageName 'office-janitor' -FileType 'msi' -File `$msi -SilentArgs '/qn /norestart' -ValidExitCodes @(0,3010)
 "@ | Set-Content -LiteralPath "$work/tools/chocolateyInstall.ps1" -Encoding utf8NoBOM
         @"

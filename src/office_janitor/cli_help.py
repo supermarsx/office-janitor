@@ -7,9 +7,6 @@ enabling a streamlined help system and consistent command-line interface.
 from __future__ import annotations
 
 import argparse
-import os
-import sys
-from typing import TYPE_CHECKING, Any
 
 # Import subcommand-specific options
 from .cli_c2r import C2R_EPILOG, add_c2r_subcommand_options
@@ -21,116 +18,6 @@ from .cli_odt import ODT_EPILOG, add_odt_subcommand_options
 from .cli_offscrub import OFFSCRUB_EPILOG, add_offscrub_subcommand_options
 from .cli_remove import REMOVE_EPILOG, add_remove_subcommand_options
 from .cli_repair import REPAIR_EPILOG, add_repair_subcommand_options
-
-if TYPE_CHECKING:
-    pass
-
-
-def _should_pause_on_exit() -> bool:
-    """!
-    @brief Determine if we should pause before exit.
-    @details Only pause when running interactively (stdin is a TTY) and not in tests.
-    @returns True if pause is appropriate.
-    """
-    # Don't pause in test environments
-    if os.environ.get("PYTEST_CURRENT_TEST"):
-        return False
-    # Don't pause if stdin is not a TTY (e.g., piped input)
-    if not sys.stdin.isatty():
-        return False
-    return True
-
-
-# ---------------------------------------------------------------------------
-# Custom Argparse Actions with Pause
-# ---------------------------------------------------------------------------
-
-
-class HelpActionWithPause(argparse.Action):
-    """!
-    @brief Custom help action that pauses before exiting.
-    @details Prevents the console window from closing immediately after
-    displaying help when run from a GUI shortcut or double-click.
-    Only pauses when stdin is a TTY (not in tests or piped input).
-    """
-
-    def __init__(
-        self,
-        option_strings: list[str],
-        dest: str = argparse.SUPPRESS,
-        default: str = argparse.SUPPRESS,
-        help: str | None = "show this help message and exit",  # noqa: A002
-    ) -> None:
-        super().__init__(
-            option_strings=option_strings,
-            dest=dest,
-            default=default,
-            nargs=0,
-            help=help,
-        )
-
-    def __call__(
-        self,
-        parser: argparse.ArgumentParser,
-        namespace: argparse.Namespace,
-        values: Any,
-        option_string: str | None = None,
-    ) -> None:
-        parser.print_help()
-        if _should_pause_on_exit():
-            print("\nPress Enter to exit...")
-            try:
-                input()
-            except (EOFError, OSError, KeyboardInterrupt):
-                pass
-        parser.exit()
-
-
-class VersionActionWithPause(argparse.Action):
-    """!
-    @brief Custom version action that pauses before exiting.
-    @details Prevents the console window from closing immediately after
-    displaying version when run from a GUI shortcut or double-click.
-    Only pauses when stdin is a TTY (not in tests or piped input).
-    """
-
-    def __init__(
-        self,
-        option_strings: list[str],
-        version: str | None = None,
-        dest: str = argparse.SUPPRESS,
-        default: str = argparse.SUPPRESS,
-        help: str | None = "show program's version number and exit",  # noqa: A002
-    ) -> None:
-        super().__init__(
-            option_strings=option_strings,
-            dest=dest,
-            default=default,
-            nargs=0,
-            help=help,
-        )
-        self.version = version
-
-    def __call__(
-        self,
-        parser: argparse.ArgumentParser,
-        namespace: argparse.Namespace,
-        values: Any,
-        option_string: str | None = None,
-    ) -> None:
-        version = self.version
-        if version:
-            formatter = parser._get_formatter()
-            formatter.add_text(version)
-            parser._print_message(formatter.format_help(), sys.stdout)
-        if _should_pause_on_exit():
-            print("\nPress Enter to exit...")
-            try:
-                input()
-            except (EOFError, OSError, KeyboardInterrupt):
-                pass
-        parser.exit()
-
 
 # ---------------------------------------------------------------------------
 # Version & Program Info
@@ -1428,26 +1315,17 @@ def build_arg_parser(version_info: dict[str, str] | None = None) -> argparse.Arg
     """
     parser = argparse.ArgumentParser(
         prog=PROGRAM_NAME,
-        add_help=False,  # We'll add custom help action
         description=PROGRAM_DESCRIPTION,
         epilog=EPILOG_TEXT,
         formatter_class=argparse.RawDescriptionHelpFormatter,
         allow_abbrev=False,  # Disable prefix matching to avoid ambiguous flags
     )
 
-    # Add custom help action that pauses before exit
-    parser.add_argument(
-        "-h",
-        "--help",
-        action=HelpActionWithPause,
-        help="show this help message and exit",
-    )
-
     if version_info:
         parser.add_argument(
             "-V",
             "--version",
-            action=VersionActionWithPause,
+            action="version",
             version=f"{version_info.get('version', '0.0.0')} ({version_info.get('build', 'dev')})",
         )
 
@@ -1468,9 +1346,7 @@ def build_arg_parser(version_info: dict[str, str] | None = None) -> argparse.Arg
         description="Install Microsoft Office using the Office Deployment Tool (ODT).",
         epilog=INSTALL_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        add_help=False,
     )
-    install_parser.add_argument("-h", "--help", action=HelpActionWithPause)
     install_parser.set_defaults(show_help=install_parser)
     add_install_subcommand_options(install_parser)
     add_core_options(install_parser)
@@ -1486,9 +1362,7 @@ def build_arg_parser(version_info: dict[str, str] | None = None) -> argparse.Arg
         description="Repair Microsoft Office installations using various methods.",
         epilog=REPAIR_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        add_help=False,
     )
-    repair_parser.add_argument("-h", "--help", action=HelpActionWithPause)
     repair_parser.set_defaults(show_help=repair_parser)
     add_repair_subcommand_options(repair_parser)
     add_core_options(repair_parser)
@@ -1504,9 +1378,7 @@ def build_arg_parser(version_info: dict[str, str] | None = None) -> argparse.Arg
         description="Remove Microsoft Office installations and scrub leftover artifacts.",
         epilog=REMOVE_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        add_help=False,
     )
-    remove_parser.add_argument("-h", "--help", action=HelpActionWithPause)
     remove_parser.set_defaults(show_help=remove_parser)
     add_remove_subcommand_options(remove_parser)
     add_core_options(remove_parser, include_passes=False)  # Passes already in remove opts
@@ -1527,9 +1399,7 @@ def build_arg_parser(version_info: dict[str, str] | None = None) -> argparse.Arg
         description="Scan the system for Office installations and generate a diagnostic report.",
         epilog=DIAGNOSE_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        add_help=False,
     )
-    diagnose_parser.add_argument("-h", "--help", action=HelpActionWithPause)
     diagnose_parser.set_defaults(show_help=diagnose_parser)
     add_diagnose_subcommand_options(diagnose_parser)
     add_output_options(diagnose_parser)
@@ -1542,9 +1412,7 @@ def build_arg_parser(version_info: dict[str, str] | None = None) -> argparse.Arg
         description="Generate ODT configuration files for Office installation/removal.",
         epilog=ODT_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        add_help=False,
     )
-    odt_parser.add_argument("-h", "--help", action=HelpActionWithPause)
     odt_parser.set_defaults(show_help=odt_parser)
     add_odt_subcommand_options(odt_parser)
     # ODT has own --output, --stdout options; no common output options
@@ -1557,9 +1425,7 @@ def build_arg_parser(version_info: dict[str, str] | None = None) -> argparse.Arg
         description="Perform thorough Office removal using OffScrub techniques.",
         epilog=OFFSCRUB_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        add_help=False,
     )
-    offscrub_parser.add_argument("-h", "--help", action=HelpActionWithPause)
     offscrub_parser.set_defaults(show_help=offscrub_parser)
     add_offscrub_subcommand_options(offscrub_parser)
     # OffScrub has own --quiet; no common output options
@@ -1573,9 +1439,7 @@ def build_arg_parser(version_info: dict[str, str] | None = None) -> argparse.Arg
         description="Execute Click-to-Run operations directly via OfficeClickToRun.exe.",
         epilog=C2R_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        add_help=False,
     )
-    c2r_parser.add_argument("-h", "--help", action=HelpActionWithPause)
     c2r_parser.set_defaults(show_help=c2r_parser)
     add_c2r_subcommand_options(c2r_parser)
     # C2R has own --timeout, passthrough args; no common output options
@@ -1588,9 +1452,7 @@ def build_arg_parser(version_info: dict[str, str] | None = None) -> argparse.Arg
         description="View, clean, and manage Office licensing information.",
         epilog=LICENSE_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        add_help=False,
     )
-    license_parser.add_argument("-h", "--help", action=HelpActionWithPause)
     license_parser.set_defaults(show_help=license_parser)
     add_license_subcommand_options(license_parser)
     # License has own --backup, --export; no common output options
@@ -1603,9 +1465,7 @@ def build_arg_parser(version_info: dict[str, str] | None = None) -> argparse.Arg
         description="Generate Office Janitor configuration files interactively or from templates.",
         epilog=CONFIG_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        add_help=False,
     )
-    config_parser.add_argument("-h", "--help", action=HelpActionWithPause)
     config_parser.set_defaults(show_help=config_parser)
     add_config_subcommand_options(config_parser)
     # Config has own --output, --json; no common output options

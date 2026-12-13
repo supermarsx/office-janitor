@@ -7,23 +7,48 @@ searchable: true
 
 # Compare Office removal tools
 
-Choose the least invasive option that fits the problem. A normal uninstall or repair is usually the first step; a scrub is for leftovers or an installation that will not uninstall cleanly.
+Start with the least invasive method. Use a standard uninstall for a healthy installation, a troubleshooter for a broken one, and a targeted scrub when you specifically need to remove leftovers.
 
-| Tool | Best fit | Scope and trade-offs |
-| --- | --- | --- |
-| **Windows Installed apps / Control Panel** | A normal Office installation that uninstalls cleanly | Microsoft's normal route for supported installations. No Office Janitor plan or cleanup controls. [Microsoft uninstall instructions][uninstall] |
-| **Microsoft Get Help uninstall troubleshooter** | Guided removal of a supported Office release when the normal uninstall fails | Official Microsoft support workflow. Microsoft's guide lists Microsoft 365 and Office 2016, 2019 and 2021, and currently excludes Office 2024 from this troubleshooter. [Microsoft uninstall instructions][uninstall] |
-| **Office Deployment Tool (ODT)** | Repeatable Click-to-Run removal or enterprise deployment with an XML configuration | `Remove` controls Click-to-Run product removal. `RemoveMSI` handles supported older MSI installations during deployment; it is not a general-purpose Office residue scrub. [Configuration reference][odt] · [MSI migration][msi] |
-| **Legacy Microsoft OffScrub scripts** | Maintaining an existing procedure written for a specific legacy OffScrub variant | Those scripts and modes depend on the target Office generation. Office Janitor offers its own compatibility entry point and does not promise identical behavior or exit codes for every version. [Office Janitor compatibility notes](CLI_COMPATIBILITY.md) · [historical gap analysis](SCRUBBER_GAP_ANALYSIS.md) |
-| **Office Janitor** | Inspect first, preview scoped MSI or Click-to-Run cleanup, or automate repair and ODT deployment | Independent Windows utility with a CLI, interactive menu, diagnostics and configurable cleanup. It is not a Microsoft support tool. Dry runs and backups are not a guarantee of reversibility. [Safety guide](safety.md) · [Removal guide](remove.md) |
+**Key:** ✅ Yes · ❌ No · 🟨 Partial or version-dependent. “No” means the method does not offer that capability as part of the documented workflow. A tick does not promise that every Office product or installation state is supported.
 
-## Where to start
+<div class="compare-scroll" role="region" aria-label="Office removal method comparison" tabindex="0">
+<table class="compare-matrix">
+  <caption>Removal and cleanup capabilities by method</caption>
+  <thead>
+    <tr>
+      <th scope="col">Capability</th>
+      <th scope="col">Windows uninstall<small>Installed apps / Control Panel</small></th>
+      <th scope="col">Get Help (UI)<small>Microsoft troubleshooter</small></th>
+      <th scope="col">Get Help (CLI)<small>OfficeScrubScenario</small></th>
+      <th scope="col">ODT<small>Office Deployment Tool</small></th>
+      <th scope="col">Legacy OffScrub<small>Version-specific scripts</small></th>
+      <th scope="col">Office Janitor<small>Independent Windows utility</small></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Remove Click-to-Run Office</th><td><span role="img" aria-label="Yes">✅</span></td><td><span role="img" aria-label="Yes">✅</span></td><td><span role="img" aria-label="Yes">✅</span></td><td><span role="img" aria-label="Yes">✅</span></td><td><span role="img" aria-label="Partial or version-dependent">🟨</span></td><td><span role="img" aria-label="Yes">✅</span></td></tr>
+    <tr><th scope="row">Remove MSI-based Office</th><td><span role="img" aria-label="Yes">✅</span></td><td><span role="img" aria-label="Partial or version-dependent">🟨</span></td><td><span role="img" aria-label="Partial or version-dependent">🟨</span></td><td><span role="img" aria-label="Partial or version-dependent">🟨</span></td><td><span role="img" aria-label="Partial or version-dependent">🟨</span></td><td><span role="img" aria-label="Yes">✅</span></td></tr>
+    <tr><th scope="row">Remove Microsoft Store Office packages</th><td><span role="img" aria-label="Yes">✅</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="Yes">✅</span></td></tr>
+    <tr><th scope="row">Handle a broken uninstall</th><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="Partial or version-dependent">🟨</span></td><td><span role="img" aria-label="Partial or version-dependent">🟨</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="Partial or version-dependent">🟨</span></td><td><span role="img" aria-label="Yes">✅</span></td></tr>
+    <tr><th scope="row">Clean leftovers without running uninstallers</th><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="Partial or version-dependent">🟨</span></td><td><span role="img" aria-label="Yes">✅</span></td></tr>
+    <tr><th scope="row">Preview changes without running uninstallers</th><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="Partial or version-dependent">🟨</span></td><td><span role="img" aria-label="Yes">✅</span></td></tr>
+    <tr><th scope="row">Export an inventory or dry-run plan</th><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="Yes">✅</span></td></tr>
+    <tr><th scope="row">Run unattended from a script</th><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="Yes">✅</span></td><td><span role="img" aria-label="Yes">✅</span></td><td><span role="img" aria-label="Partial or version-dependent">🟨</span></td><td><span role="img" aria-label="Yes">✅</span></td></tr>
+    <tr><th scope="row">Choose a cleanup intensity</th><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="No">❌</span></td><td><span role="img" aria-label="Yes">✅</span></td></tr>
+  </tbody>
+</table>
+</div>
 
-- **Routine removal:** start with Windows’ normal uninstall.
-- **A broken uninstall on a supported release:** try Microsoft’s troubleshooter first if you need Microsoft support.
-- **A repeatable managed deployment:** use ODT, directly or through Office Janitor’s [ODT guide](install.md).
-- **Leftover installations or an old scripted workflow:** check the [examples](examples.md) and build a [preview command](command-builder.md) before applying changes.
+## When to use each method
+
+- **Windows uninstall:** Use it first if Office is listed and uninstalls normally. The entry point depends on the installation type. [Microsoft uninstall instructions][uninstall]
+- **Get Help (UI):** Use Microsoft’s guided troubleshooter if normal removal fails. Microsoft lists Microsoft 365 and Office 2016, 2019, and 2021; Office 2024 is excluded from this troubleshooter. Don’t treat it as a general MSI cleanup tool. [Microsoft uninstall instructions][uninstall]
+- **Get Help (CLI):** Microsoft’s separate command-line tool can run unattended with admin rights. Its `OfficeScrubScenario` lists Office 2024 among the supported version values, even though the graphical troubleshooter excludes it. It selects by Office version, not by cleanup phase or intensity. [Microsoft command-line scenario][gethelpcmd]
+- **ODT:** Use XML `Remove` to remove specified Click-to-Run products. `RemoveMSI` removes supported older MSI products as part of a deployment, not as a standalone residue scrub. [Configuration reference][odt] · [MSI migration][msi]
+- **Legacy OffScrub:** Keep it for an established procedure tied to a known Office generation. MSI and Click-to-Run use different variants, and switches differ. Office Janitor’s [compatibility entry point](CLI_COMPATIBILITY.md) does not guarantee every variant’s behavior or exit code.
+- **Office Janitor:** Use it when you need an inventory, a plan, or control over cleanup scope. Target MSI or Click-to-Run independently, or opt into Office AppX cleanup with `--clean-appx`. Start with [a preview command](command-builder.md), and check the [removal guide](remove.md) and [safety guide](safety.md). A dry run is not an undo button.
 
 [uninstall]: https://support.microsoft.com/en-us/office/lifecycle/officeinstall/uninstall-microsoft-365-or-office-from-a-pc
+[gethelpcmd]: https://learn.microsoft.com/en-us/troubleshoot/microsoft-365/admin/miscellaneous/get-help-office-uninstall
 [odt]: https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/office-deployment-tool-configuration-options
 [msi]: https://learn.microsoft.com/en-us/deployoffice/upgrade-from-msi-version
