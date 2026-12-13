@@ -33,7 +33,7 @@ r"\Microsoft\Office\Office ClickToRun Service Monitor"
 r"\Microsoft\Office\Office Automatic Updates"
 ```
 
-**Location:** [constants.py](../src/office_janitor/constants.py) `OFFICE_SCHEDULED_TASKS_TO_DELETE`
+**Location:** [constants.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/constants.py) `OFFICE_SCHEDULED_TASKS_TO_DELETE`
 
 ---
 
@@ -50,7 +50,7 @@ r"\Microsoft\Office\Office Automatic Updates"
 "ClickToRunSvc"
 ```
 
-**Location:** [tasks_services.py](../src/office_janitor/tasks_services.py) handles service deletion via `sc delete`
+**Location:** [tasks_services.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/tasks_services.py) handles service deletion via `sc delete`
 
 ---
 
@@ -93,7 +93,7 @@ r"%APPDATA%\Microsoft\Windows\Start Menu\Programs"
 r"%APPDATA%\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
 ```
 
-**Location:** [constants.py](../src/office_janitor/constants.py) `START_MENU_SHORTCUT_PATHS`, `OFFICE_SHORTCUT_PATTERNS`
+**Location:** [constants.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/constants.py) `START_MENU_SHORTCUT_PATHS`, `OFFICE_SHORTCUT_PATTERNS`
 
 ---
 
@@ -113,7 +113,7 @@ r"%APPDATA%\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
 
 **Office Janitor Status:** ✅ **FULLY IMPLEMENTED**
 
-**Location:** [constants.py](../src/office_janitor/constants.py) `_C2R_REGISTRY_RESIDUE`, `_APP_PATHS_REGISTRY`, `_APPV_INTEGRATION_REGISTRY`
+**Location:** [constants.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/constants.py) `_C2R_REGISTRY_RESIDUE`, `_APP_PATHS_REGISTRY`, `_APPV_INTEGRATION_REGISTRY`
 
 ---
 
@@ -129,8 +129,8 @@ r"%APPDATA%\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
 The scrubber handles ARP (Add/Remove Programs) uninstall entries, and Windows Installer metadata cleanup is fully implemented via `msi_components.py` and `registry_wi_cleanup.py`.
 
 **Location:**
-- [msi_components.py](../src/office_janitor/msi_components.py) - Full WI component scanning
-- [registry_wi_cleanup.py](../src/office_janitor/registry_wi_cleanup.py) - WI orphan cleanup
+- [msi_components.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/msi_components.py) - Full WI component scanning
+- [registry_wi_cleanup.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/registry_wi_cleanup.py) - WI orphan cleanup
 
 ---
 
@@ -152,7 +152,7 @@ The scrubber handles ARP (Add/Remove Programs) uninstall entries, and Windows In
 
 **Office Janitor Status:** ✅ **IMPLEMENTED**
 
-**Location:** [msi_uninstall.py](../src/office_janitor/msi_uninstall.py)
+**Location:** [msi_uninstall.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/msi_uninstall.py)
 
 ---
 
@@ -249,7 +249,7 @@ from office_janitor.appx_uninstall import (
 )
 ```
 
-**Location:** [appx_uninstall.py](../src/office_janitor/appx_uninstall.py)
+**Location:** [appx_uninstall.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/appx_uninstall.py)
 
 ---
 
@@ -277,7 +277,7 @@ OFFICE_APPX_PACKAGES = (
 )
 ```
 
-**Location:** [appx_uninstall.py](../src/office_janitor/appx_uninstall.py), [constants.py](../src/office_janitor/constants.py) `OFFICE_APPX_PACKAGES`
+**Location:** [appx_uninstall.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/appx_uninstall.py), [constants.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/constants.py) `OFFICE_APPX_PACKAGES`
 
 ---
 
@@ -296,18 +296,18 @@ OFFICE_APPX_PACKAGES = (
 
 | Gap | Status | Location |
 |-----|--------|----------|
-| **AppX/Microsoft Store removal** | ✅ Implemented | [appx_uninstall.py](../src/office_janitor/appx_uninstall.py) |
-| **App Paths registry cleanup** | ✅ Implemented | [constants.py](../src/office_janitor/constants.py) `_APP_PATHS_REGISTRY` |
-| **AppV Integration packages** | ✅ Implemented | [constants.py](../src/office_janitor/constants.py) `_APPV_INTEGRATION_REGISTRY` |
-| **Start Menu shortcut complete cleanup** | ✅ Implemented | [constants.py](../src/office_janitor/constants.py) `START_MENU_SHORTCUT_PATHS` |
+| **AppX/Microsoft Store removal** | ✅ Implemented | [appx_uninstall.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/appx_uninstall.py) |
+| **App Paths registry cleanup** | ✅ Implemented | [constants.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/constants.py) `_APP_PATHS_REGISTRY` |
+| **AppV Integration packages** | ✅ Implemented | [constants.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/constants.py) `_APPV_INTEGRATION_REGISTRY` |
+| **Start Menu shortcut complete cleanup** | ✅ Implemented | [constants.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/constants.py) `START_MENU_SHORTCUT_PATHS` |
 
 ### Medium Priority Gaps - ✅ ALL RESOLVED
 
 | Gap | Status | Location |
 |-----|--------|----------|
-| Full WI Component cleanup | ✅ Implemented | [msi_components.py](../src/office_janitor/msi_components.py) |
-| WI Features cleanup | ✅ Implemented | [msi_components.py](../src/office_janitor/msi_components.py) |
-| Taskbar pin removal | ✅ Implemented | [fs_tools.py](../src/office_janitor/fs_tools.py) |
+| Full WI Component cleanup | ✅ Implemented | [msi_components.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/msi_components.py) |
+| WI Features cleanup | ✅ Implemented | [msi_components.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/msi_components.py) |
+| Taskbar pin removal | ✅ Implemented | [fs_tools.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/fs_tools.py) |
 
 ### Low Priority / Intentionally Omitted
 
@@ -322,14 +322,14 @@ OFFICE_APPX_PACKAGES = (
 
 ### New Files Created
 
-1. **[appx_uninstall.py](../src/office_janitor/appx_uninstall.py)** - Microsoft Store package removal
+1. **[appx_uninstall.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/appx_uninstall.py)** - Microsoft Store package removal
    - `detect_office_appx_packages()` - Detect installed Office AppX packages
    - `remove_office_appx_packages()` - Remove user-installed packages
    - `remove_provisioned_appx_packages()` - Remove system-wide provisioned packages
    - `is_office_store_install()` - Check if Office is Store-installed
    - `get_appx_package_info()` - Get detailed package info
 
-### New Constants Added to [constants.py](../src/office_janitor/constants.py)
+### New Constants Added to [constants.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/constants.py)
 
 1. **App Paths Registry** (`_APP_PATHS_REGISTRY`)
    - All Office executable App Paths entries
@@ -389,14 +389,14 @@ Office Janitor now provides **100% coverage** of Microsoft's official manual uni
 
 | Gap | Status | Location |
 |-----|--------|----------|
-| **AppX/Microsoft Store removal** | ✅ Implemented | [appx_uninstall.py](../src/office_janitor/appx_uninstall.py) |
-| **App Paths registry cleanup** | ✅ Implemented | [constants.py](../src/office_janitor/constants.py) `_APP_PATHS_REGISTRY` |
-| **AppV Integration packages** | ✅ Implemented | [constants.py](../src/office_janitor/constants.py) `_APPV_INTEGRATION_REGISTRY` |
-| **Start Menu shortcut complete cleanup** | ✅ Implemented | [constants.py](../src/office_janitor/constants.py) `START_MENU_SHORTCUT_PATHS` |
-| **Windows Installer Component cleanup** | ✅ Implemented | [msi_components.py](../src/office_janitor/msi_components.py) |
-| **GUID compression/expansion** | ✅ Implemented | [guid_utils.py](../src/office_janitor/guid_utils.py) |
-| **TypeLib cleanup** | ✅ Implemented | [registry_wi_cleanup.py](../src/office_janitor/registry_wi_cleanup.py) |
-| **Shortcut unpinning** | ✅ Implemented | [fs_tools.py](../src/office_janitor/fs_tools.py) |
-| **OSPP License cleanup** | ✅ Implemented | [licensing.py](../src/office_janitor/licensing.py) |
+| **AppX/Microsoft Store removal** | ✅ Implemented | [appx_uninstall.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/appx_uninstall.py) |
+| **App Paths registry cleanup** | ✅ Implemented | [constants.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/constants.py) `_APP_PATHS_REGISTRY` |
+| **AppV Integration packages** | ✅ Implemented | [constants.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/constants.py) `_APPV_INTEGRATION_REGISTRY` |
+| **Start Menu shortcut complete cleanup** | ✅ Implemented | [constants.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/constants.py) `START_MENU_SHORTCUT_PATHS` |
+| **Windows Installer Component cleanup** | ✅ Implemented | [msi_components.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/msi_components.py) |
+| **GUID compression/expansion** | ✅ Implemented | [guid_utils.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/guid_utils.py) |
+| **TypeLib cleanup** | ✅ Implemented | [registry_wi_cleanup.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/registry_wi_cleanup.py) |
+| **Shortcut unpinning** | ✅ Implemented | [fs_tools.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/fs_tools.py) |
+| **OSPP License cleanup** | ✅ Implemented | [licensing.py](https://github.com/supermarsx/office-janitor/blob/main/src/office_janitor/licensing.py) |
 
 The existing [SCRUBBER_GAP_ANALYSIS.md](SCRUBBER_GAP_ANALYSIS.md) covers additional VBS script parity items that go beyond the basic KB article, providing even deeper cleanup capabilities.

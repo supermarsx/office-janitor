@@ -867,7 +867,7 @@ def unpin_shortcut(shortcut_path: str) -> bool:
 
 ---
 
-## 7. Service & Process Management Gaps
+## 7. Service & Process Management Gaps { #7-service--process-management-gaps }
 
 ### 7.1 Service Deletion
 
@@ -1118,7 +1118,7 @@ def full_license_cleanup(*, dry_run: bool, keep_license: bool = False) -> dict:
 
 ---
 
-## 10. Priority Implementation Roadmap - ✅ ALL COMPLETE
+## 10. Priority Implementation Roadmap - ✅ ALL COMPLETE { #10-priority-implementation-roadmap }
 
 ### Phase 1: Critical (Must Have for Parity) ✅ COMPLETE
 
