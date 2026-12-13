@@ -7,6 +7,10 @@
 
 Install Microsoft Office with the Office Deployment Tool, repair Click-to-Run, or preview and clean up supported MSI and Click-to-Run installations. Office Janitor runs on Windows as a CLI or an interactive terminal menu. It does not activate or license Office.
 
+<img width="1017" height="902" alt="Office Janitor terminal output showing detection, preflight checks and scrub progress" src="https://github.com/user-attachments/assets/37748fbb-f3a6-446b-81ec-1c2780e7137b" />
+
+This capture shows a scrub already in progress. Start with a dry run on your own machine. See the [screenshot gallery](https://supermarsx.github.io/office-janitor/screenshots/) for the mode picker, presets, repair menu, dry-run plan, and diagnostics.
+
 [![Download portable EXE](https://img.shields.io/badge/Download-Portable%20EXE-006776?style=for-the-badge)](https://github.com/supermarsx/office-janitor/releases/latest/download/office-janitor.exe)
 [![Releases](https://img.shields.io/badge/View-all%20release%20files-364152?style=for-the-badge)](https://github.com/supermarsx/office-janitor/releases/latest)
 [![Documentation](https://img.shields.io/badge/Read-the%20docs-364152?style=for-the-badge)](https://supermarsx.github.io/office-janitor/)
@@ -55,12 +59,6 @@ Here, `office-janitor` means the installed command. For the portable download, u
 | `office-janitor --help` | Shows commands and options |
 
 For repeatable work, use the [configuration builders](https://supermarsx.github.io/office-janitor/config/) to prepare a preview JSON file or ODT installation XML.
-
-## See it in action
-
-<img width="1017" height="902" alt="Office Janitor terminal output showing detection, preflight checks and scrub progress" src="https://github.com/user-attachments/assets/37748fbb-f3a6-446b-81ec-1c2780e7137b" />
-
-This capture shows a scrub already in progress. Start with a dry run on your own machine. See the [screenshot gallery](https://supermarsx.github.io/office-janitor/screenshots/) for the mode picker, presets, repair menu, dry-run plan, and diagnostics.
 
 ## More ways to install
 

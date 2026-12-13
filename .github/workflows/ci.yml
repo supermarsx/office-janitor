@@ -177,7 +177,8 @@ jobs:
         run: |
           dotnet tool install --global wix --version 5.0.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          wix extension add -g WixToolset.Bal.wixext/5.0.2
+          wix extension add WixToolset.BootstrapperApplications.wixext/5.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build Windows installers and Chocolatey package
         shell: pwsh

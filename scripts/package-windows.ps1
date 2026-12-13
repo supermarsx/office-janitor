@@ -20,7 +20,7 @@ try {
     $setup = Join-Path $dist 'office-janitor-setup.exe'
     & $Wix build installer/office-janitor.wxs -arch x64 -d "Dist=$dist" -d "PackageVersion=$msiVersion" -d "ProductCode=$productCode" -out $msi
     if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $msi -PathType Leaf)) { throw 'MSI build failed.' }
-    & $Wix build installer/setup.wxs -arch x64 -ext WixToolset.Bal.wixext -d "Dist=$dist" -d "PackageVersion=$msiVersion" -out $setup
+    & $Wix build installer/setup.wxs -arch x64 -ext WixToolset.BootstrapperApplications.wixext/5.0.2 -d "Dist=$dist" -d "PackageVersion=$msiVersion" -out $setup
     if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $setup -PathType Leaf)) { throw 'Setup build failed.' }
 
     $work = Join-Path ([IO.Path]::GetTempPath()) "oj-nupkg-$([guid]::NewGuid().ToString('N'))"
