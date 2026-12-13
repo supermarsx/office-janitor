@@ -42,6 +42,9 @@ A command-line and interactive terminal utility for Microsoft Office on Windows.
 - **[Configuration builders](config.md)**
   Copy or download Office Janitor JSON and Microsoft ODT XML locally.
 
+- **[Screenshot gallery](screenshots.md)**
+  Explore the original Windows capture and six source-build terminal views.
+
 - **[CLI reference](cli.md)**
   Commands, flags, configuration, interactive mode and OffScrub compatibility.
 

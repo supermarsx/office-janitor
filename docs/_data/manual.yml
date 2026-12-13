@@ -8,6 +8,8 @@
       url: /examples/
     - title: "Command builder"
       url: /command-builder/
+    - title: "Screenshots"
+      url: /screenshots/
 - label: Operations
   pages:
     - title: "Install with ODT"

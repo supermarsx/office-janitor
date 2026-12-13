@@ -183,6 +183,10 @@ jobs:
         shell: pwsh
         run: ./scripts/package-windows.ps1 -Version '${{ steps.version.outputs.version }}'
 
+      - name: Test portable PowerShell installer with offline fixtures
+        shell: pwsh
+        run: ./scripts/test-install-portable.ps1
+
       - name: Smoke-test MSI, setup EXE and local Chocolatey package
         shell: pwsh
         run: ./scripts/smoke-windows-packages.ps1 -Version '${{ steps.version.outputs.version }}'

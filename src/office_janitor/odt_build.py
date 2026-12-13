@@ -919,12 +919,12 @@ def get_odt_setup_path() -> Path:
         base_path = Path(__file__).parent.parent.parent
 
     oem_path = base_path / "oem" / "setup.exe"
-    if oem_path.exists():
+    if oem_path.is_file():
         return oem_path
 
     # Also check directly in base (for alternative packaging)
     alt_path = base_path / "setup.exe"
-    if alt_path.exists():
+    if alt_path.is_file():
         return alt_path
 
     raise FileNotFoundError(f"ODT setup.exe not found. Checked:\n  {oem_path}\n  {alt_path}")

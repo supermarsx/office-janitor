@@ -565,15 +565,52 @@ class TestLTSCFullPresets:
 class TestGetOdtSetupPath:
     """Tests for ODT setup.exe path discovery."""
 
-    def test_get_odt_setup_path_finds_exe(self) -> None:
-        """Verify setup.exe can be found in oem folder."""
-        # This test assumes setup.exe exists in oem/
-        try:
-            path = odt_build.get_odt_setup_path()
-            assert path.name == "setup.exe"
-            assert path.exists()
-        except FileNotFoundError:
-            pytest.skip("setup.exe not present in oem folder")
+    @pytest.mark.parametrize("frozen", [False, True])
+    def test_prefers_oem_file_in_frozen_and_source_layouts(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, frozen: bool
+    ) -> None:
+        """Prefer the bundled OEM copy over the alternate top-level file."""
+        monkeypatch.setattr(odt_build.sys, "frozen", frozen, raising=False)
+        monkeypatch.setattr(odt_build.sys, "_MEIPASS", str(tmp_path), raising=False)
+        monkeypatch.setattr(
+            odt_build, "__file__", str(tmp_path / "src" / "office_janitor" / "odt_build.py")
+        )
+        oem_file = tmp_path / "oem" / "setup.exe"
+        oem_file.parent.mkdir()
+        oem_file.write_bytes(b"fixture, not an executable")
+        (tmp_path / "setup.exe").write_bytes(b"alternate fixture")
+        assert odt_build.get_odt_setup_path() == oem_file
+
+    def test_falls_back_to_file_instead_of_accepting_directory(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A directory named setup.exe must not be sent to a launcher."""
+        monkeypatch.setattr(odt_build.sys, "frozen", True, raising=False)
+        monkeypatch.setattr(odt_build.sys, "_MEIPASS", str(tmp_path), raising=False)
+        (tmp_path / "oem" / "setup.exe").mkdir(parents=True)
+        other = tmp_path / "setup.exe"
+        other.write_bytes(b"fixture, not an executable")
+        assert odt_build.get_odt_setup_path() == other
+
+    def test_missing_setup_returns_failure_before_writing_config(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Neither a missing path nor a directory should reach the installer."""
+        monkeypatch.setattr(odt_build.sys, "frozen", True, raising=False)
+        monkeypatch.setattr(odt_build.sys, "_MEIPASS", str(tmp_path), raising=False)
+        (tmp_path / "setup.exe").mkdir()
+
+        def unexpected(*args: object, **kwargs: object) -> Path:
+            pytest.fail("must exit before producing a config or starting setup.exe")
+
+        monkeypatch.setattr(odt_build, "write_temp_config", unexpected)
+        with pytest.raises(FileNotFoundError, match="ODT setup.exe not found"):
+            odt_build.get_odt_setup_path()
+        result = odt_build.run_odt_install(odt_build.ODTConfig())
+        assert not result.success
+        assert result.command == []
+        assert result.config_path is None
+        assert "ODT setup.exe not found" in (result.error or "")
 
 
 class TestODTResult:

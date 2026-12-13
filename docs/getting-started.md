@@ -21,6 +21,14 @@ searchable: true
 
 Run `.\office-janitor.exe` with no arguments for the interactive menu. The rest of the guide uses `office-janitor`; substitute `.\office-janitor.exe` when running the downloaded file from its own directory.
 
+## PowerShell one-liner (portable, Windows x64)
+
+Review the [installer script](https://github.com/supermarsx/office-janitor/blob/main/scripts/install-portable.ps1) before running it: `irm` downloads code and `iex` runs it. The script checks `office-janitor.exe` against `checksums.sha256` from the same GitHub release. It saves the executable under `%LOCALAPPDATA%\Programs\OfficeJanitor` without launching it or changing Office or PATH.
+
+~~~powershell
+irm https://raw.githubusercontent.com/supermarsx/office-janitor/main/scripts/install-portable.ps1 | iex
+~~~
+
 ## Setup executable and MSI
 
 The release page is the source of truth. If your chosen release lists `office-janitor-setup.exe` or `office-janitor.msi`, download that file and the matching `checksums.sha256`. Compare its SHA-256 digest before running it. If those installers are absent, use the portable executable above; older releases may not include them.

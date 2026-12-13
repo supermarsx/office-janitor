@@ -23,6 +23,14 @@ Download `office-janitor.exe` and `checksums.sha256` from the same release. Comp
 
 Run the executable with no arguments for the interactive menu. Use an elevated terminal for operations that change the machine. Back up important user files separately before removal.
 
+### PowerShell one-liner (portable, Windows x64)
+
+Review the [installer script](https://github.com/supermarsx/office-janitor/blob/main/scripts/install-portable.ps1) before running it: `irm` downloads code and `iex` runs it. The script checks `office-janitor.exe` against `checksums.sha256` from the same GitHub release. It saves the executable under `%LOCALAPPDATA%\Programs\OfficeJanitor` without launching it or changing Office or PATH.
+
+~~~powershell
+irm https://raw.githubusercontent.com/supermarsx/office-janitor/main/scripts/install-portable.ps1 | iex
+~~~
+
 ## When to use it
 
 | Use case | Start here |
@@ -52,7 +60,7 @@ For repeatable work, use the [configuration builders](https://supermarsx.github.
 
 <img width="1017" height="902" alt="Office Janitor terminal output showing detection, preflight checks and scrub progress" src="https://github.com/user-attachments/assets/37748fbb-f3a6-446b-81ec-1c2780e7137b" />
 
-This capture shows a scrub already in progress. Start with a dry run on your own machine.
+This capture shows a scrub already in progress. Start with a dry run on your own machine. See the [screenshot gallery](https://supermarsx.github.io/office-janitor/screenshots/) for the mode picker, presets, repair menu, dry-run plan, and diagnostics.
 
 ## More ways to install
 

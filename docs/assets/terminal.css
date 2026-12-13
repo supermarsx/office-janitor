@@ -56,3 +56,7 @@ footer { margin-top:3rem; padding-top:.7rem; border-top:1px solid var(--edge); }
 #oj-config-builder textarea,#oj-odt-builder textarea { border:1px solid var(--edge); color:var(--ink); background:var(--panel); font-family:Consolas,'Courier New',monospace; width:100%; padding:.45rem; display:block; margin-block:.3rem .6rem; }
 #oj-config-builder label,#oj-odt-builder label { margin-block:.4rem; display:block; }
 #oj-config-builder textarea:focus-visible,#oj-odt-builder textarea:focus-visible { outline:2px solid var(--link); outline-offset:3px; }
+
+.doc figure { margin: 1.1rem 0 1.8rem; }
+.doc figure img { display: block; border: 1px solid var(--edge); }
+.doc figcaption { margin-top: .55rem; font-size: .9rem; }
