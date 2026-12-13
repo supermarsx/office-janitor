@@ -12,6 +12,8 @@ Install Microsoft Office with the Office Deployment Tool, repair Click-to-Run, o
 This capture shows a scrub already in progress. Start with a dry run on your own machine. See the [screenshot gallery](https://supermarsx.github.io/office-janitor/screenshots/) for the mode picker, presets, repair menu, dry-run plan, and diagnostics.
 
 [![Download portable EXE](https://img.shields.io/badge/Download-Portable%20EXE-006776?style=for-the-badge)](https://github.com/supermarsx/office-janitor/releases/latest/download/office-janitor.exe)
+[![Download Setup EXE](https://img.shields.io/badge/Download-Setup%20EXE-006776?style=for-the-badge)](https://github.com/supermarsx/office-janitor/releases/latest/download/office-janitor-setup.exe)
+[![Download MSI](https://img.shields.io/badge/Download-MSI-006776?style=for-the-badge)](https://github.com/supermarsx/office-janitor/releases/latest/download/office-janitor.msi)
 [![Releases](https://img.shields.io/badge/View-all%20release%20files-364152?style=for-the-badge)](https://github.com/supermarsx/office-janitor/releases/latest)
 [![Documentation](https://img.shields.io/badge/Read-the%20docs-364152?style=for-the-badge)](https://supermarsx.github.io/office-janitor/)
 [![Build a command](https://img.shields.io/badge/Build-a%20command-346326?style=for-the-badge)](https://supermarsx.github.io/office-janitor/command-builder/)

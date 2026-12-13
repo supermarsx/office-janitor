@@ -7,6 +7,14 @@ searchable: true
 
 # Get started
 
+<div class="oj-download-actions" role="group" aria-label="Windows x64 downloads">
+  <a href="https://github.com/supermarsx/office-janitor/releases/latest/download/office-janitor.exe">Portable EXE</a>
+  <a href="https://github.com/supermarsx/office-janitor/releases/latest/download/office-janitor-setup.exe">Setup EXE</a>
+  <a href="https://github.com/supermarsx/office-janitor/releases/latest/download/office-janitor.msi">MSI</a>
+</div>
+
+Download the [SHA-256 checksum file](https://github.com/supermarsx/office-janitor/releases/latest/download/checksums.sha256) from the same release and compare the hash before running a download.
+
 ## Windows executable
 
 1. Download `office-janitor.exe` and `checksums.sha256` from the [latest GitHub release](https://github.com/supermarsx/office-janitor/releases/latest).
@@ -31,7 +39,7 @@ irm https://raw.githubusercontent.com/supermarsx/office-janitor/main/scripts/ins
 
 ## Setup executable and MSI
 
-The release page is the source of truth. If your chosen release lists `office-janitor-setup.exe` or `office-janitor.msi`, download that file and the matching `checksums.sha256`. Compare its SHA-256 digest before running it. If those installers are absent, use the portable executable above; older releases may not include them.
+Use the **Setup EXE** for a guided install, or the **MSI** for Windows Installer deployment. Both install Office Janitor, not Microsoft Office. The **Portable EXE** is for running without an installer. Older releases may only have the portable executable.
 
 ## Scoop
 

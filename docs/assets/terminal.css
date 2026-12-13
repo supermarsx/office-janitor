@@ -68,3 +68,7 @@ footer { margin-top:3rem; padding-top:.7rem; border-top:1px solid var(--edge); }
 .compare-matrix th small { display:block; font-size:.8em; font-weight:400; margin-top:.15rem; }
 .compare-matrix th:not(:first-child), .compare-matrix td { text-align:center; }
 .compare-matrix td { vertical-align:middle; }
+
+.oj-download-actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-block:1.25rem .75rem; }
+.oj-download-actions a { display:inline-flex; align-items:center; min-height:2.75rem; padding:.45rem .8rem; border:1px solid var(--edge); background:var(--panel); font-weight:650; text-decoration:none; }
+.oj-download-actions a:hover { border-color:var(--link); text-decoration:underline; }
