@@ -4,6 +4,10 @@
       url: /
     - title: "Get started"
       url: /getting-started/
+    - title: "Task examples"
+      url: /examples/
+    - title: "Command builder"
+      url: /command-builder/
 - label: Operations
   pages:
     - title: "Install with ODT"
@@ -12,6 +16,8 @@
       url: /repair-guide/
     - title: "Remove Office"
       url: /remove/
+    - title: "Compare removal tools"
+      url: /compare/
     - title: "Safety guide"
       url: /safety/
 - label: Reference

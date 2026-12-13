@@ -89,3 +89,7 @@ def my_function(arg: str) -> bool:
 See [license.md](https://github.com/supermarsx/office-janitor/blob/main/license.md) for licensing information.
 
 For implementation details, see the [architecture specification](https://github.com/supermarsx/office-janitor/blob/main/spec.md).
+
+## Community
+
+[Contributing guide](https://github.com/supermarsx/office-janitor/blob/main/contributing.md) · [Code of conduct](https://github.com/supermarsx/office-janitor/blob/main/code_of_conduct.md) · [Security policy](https://github.com/supermarsx/office-janitor/blob/main/security.md)

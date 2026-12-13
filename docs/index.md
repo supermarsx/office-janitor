@@ -18,22 +18,34 @@ A command-line and interactive terminal utility for Microsoft Office on Windows.
 <div class="oj-cards" markdown="1">
 
 
-- **[Get started](getting-started.md)**  
+- **[Get started](getting-started.md)**
   Download the release, verify its hash and preview a change.
 
-- **[Install with ODT](install.md)**  
+- **[Install with ODT](install.md)**
   Microsoft 365 and Office LTSC presets, custom XML, languages and progress.
 
-- **[Repair Office](repair-guide.md)**  
+- **[Repair Office](repair-guide.md)**
   Quick and full online repair for Click-to-Run.
 
-- **[Remove Office](remove.md)**  
+- **[Remove Office](remove.md)**
   Choose scope, compare cleanup levels and protect user data.
 
-- **[CLI reference](cli.md)**  
+- **[Task examples](examples.md)**
+  Start with tested commands for common Office workflows.
+
+- **[Command builder](command-builder.md)**
+  Generate and copy a diagnostic or preview command in your browser.
+
+- **[Compare removal tools](compare.md)**
+  See when to choose Office Janitor, OffScrub or Microsoft’s supported routes.
+
+- **[Configuration builders](config.md)**
+  Copy or download Office Janitor JSON and Microsoft ODT XML locally.
+
+- **[CLI reference](cli.md)**
   Commands, flags, configuration, interactive mode and OffScrub compatibility.
 
-- **[Troubleshoot](troubleshooting.md)**  
+- **[Troubleshoot](troubleshooting.md)**
   Find logs, export a diagnostic plan and report a problem.
 
 

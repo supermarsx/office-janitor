@@ -74,7 +74,7 @@ As of the latest update, Office Janitor has achieved **100% feature parity** wit
 
 ---
 
-**Note:** The remainder of this document preserves the original gap analysis for historical reference. All items marked as "TODO" or "Gap" have been implemented.
+**Archive note:** These original design notes describe historical gaps, not outstanding work or a current parity claim. See [the comparison guide](compare.md) for what each tool is suited to.
 
 ---
 
@@ -94,7 +94,6 @@ The VBS scripts implement sophisticated product detection that:
 **Python Gap:**
 
 ```python
-# TODO: Implement in detect.py or new msi_detect.py
 
 def classify_msi_product(product_code: str) -> str:
     """
@@ -141,10 +140,9 @@ This is the most complex and critical feature missing. The VBS scripts:
 6. Handle "permanent" components (COMPPERMANENT GUID)
 7. Output `FileList.txt`, `RegList.txt`, `CompVerbose.txt` logs
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Create new module src/office_janitor/msi_components.py
 
 import win32com.client  # or ctypes for msi.dll
 
@@ -197,10 +195,9 @@ The scripts attempt removal via Office's setup.exe before falling back to msiexe
 ' Handle NOLOCALCAB scenarios
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to msi_uninstall.py
 
 def attempt_setup_exe_removal(product: dict, *, dry_run: bool) -> bool:
     """
@@ -221,10 +218,9 @@ def attempt_setup_exe_removal(product: dict, *, dry_run: bool) -> bool:
 
 Windows Installer stores GUIDs in "compressed" and "squished" formats in registry. The VBS scripts include conversion utilities.
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to registry_tools.py or new guid_utils.py
 
 def compress_guid(guid: str) -> str:
     """
@@ -264,10 +260,9 @@ The script:
 3. If not found, downloads from Microsoft CDN
 4. Executes: `setup.exe /configure RemoveAll.xml`
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to c2r_uninstall.py
 
 def build_remove_xml(output_path: str, *, quiet: bool = True) -> str:
     """
@@ -307,10 +302,9 @@ sCmd = "cmd.exe /c del " & Chr(34) & sPkgFld & "\root\Integration\C2RManifest*.x
 sCmd = integrator.exe /U /Extension PackageRoot=... PackageGUID=...
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to c2r_uninstall.py
 
 def unregister_c2r_integration(package_folder: str, package_guid: str, *, dry_run: bool) -> None:
     """
@@ -343,10 +337,9 @@ For Each pi in oProductInstances
 Next
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to licensing.py
 
 OFFICE_APPLICATION_ID = "0ff1ce15-a989-479d-af46-f275c6370663"
 
@@ -408,10 +401,9 @@ Sub EnsureValidWIMetadata(hDefKey, sKey, iValidLength)
 End Sub
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to registry_tools.py
 
 def validate_wi_metadata(hive: int, key: str, expected_length: int, *, dry_run: bool) -> int:
     """
@@ -452,10 +444,9 @@ Const ERROR_RELAUNCH                = 1024 ' Bit #11
 Const ERROR_UNKNOWN                 = 2048 ' Bit #12
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to constants.py and use throughout
 
 from enum import IntFlag
 
@@ -498,10 +489,9 @@ LogY "reboot"
 LogY "ok"
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to logging_ext.py
 
 class NamedPipeReporter:
     """Report progress via named pipe for external monitoring."""
@@ -551,10 +541,9 @@ RegDeleteKey HKLM, "SOFTWARE\Microsoft\Office\ClickToRunStore"
 ' Published Components
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Expand constants.py REGISTRY_RESIDUE_PATHS
 
 C2R_REGISTRY_CLEANUP = [
     # Registration
@@ -611,10 +600,9 @@ sSubKeyName = "SOFTWARE\Microsoft\Windows\CurrentVersion\Installer\UserData\S-1-
 sSubKeyName = "Installer\Components\"
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to off_scrub_helpers.py or new wi_cleanup.py
 
 def cleanup_wi_upgrade_codes(target_codes: set[str], *, dry_run: bool) -> int:
     """Clean UpgradeCodes registry entries for removed products."""
@@ -666,10 +654,9 @@ RegDeleteKey HKLM, "...\Browser Helper Objects\{CLSID}"
 RegDeleteKey HKLM, "...\Desktop\NameSpace\{CLSID}"
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to constants.py
 
 SHELL_INTEGRATION_CLEANUP = {
     "protocol_handlers": [
@@ -709,10 +696,9 @@ sTypeLibs = "{000204EF-...};{00020802-...};..." ' ~80 GUIDs
 '   3. If file doesn't exist, delete registration
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to constants.py and registry_tools.py
 
 OFFICE_TYPELIBS = [
     "{000204EF-0000-0000-C000-000000000046}",  # VBA
@@ -785,10 +771,9 @@ For Each MsoFolder in arrLIS
 Next
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to fs_tools.py
 
 def cleanup_mso_cache(target_products: set[str], *, dry_run: bool) -> int:
     """
@@ -810,10 +795,9 @@ def cleanup_mso_cache(target_products: set[str], *, dry_run: bool) -> int:
 ' Delete orphaned files
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to fs_tools.py
 
 def cleanup_wi_cache_orphans(*, dry_run: bool) -> int:
     """
@@ -845,10 +829,9 @@ Sub Unpin(sShortcutPath)
 End Sub
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to fs_tools.py
 
 def unpin_shortcut(shortcut_path: str) -> bool:
     """
@@ -893,10 +876,9 @@ DeleteService "OfficeSvc"
 DeleteService "ClickToRunSvc"
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Expand tasks_services.py
 
 def delete_service(service_name: str, *, dry_run: bool) -> bool:
     """
@@ -958,10 +940,9 @@ For Each Process in Processes
 Next
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Expand processes.py OFFICE_PROCESSES list
 
 OFFICE_PROCESSES_EXTENDED = [
     # Standard Office apps (already have most)
@@ -1008,10 +989,9 @@ Sub RestoreExplorer
 End Sub
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Add to processes.py
 
 def restart_explorer_if_needed() -> bool:
     """
@@ -1042,10 +1022,9 @@ oMsi.ComponentPath(ProductCode, ComponentID)  ' Get keypath
 oMsi.ProductInfo(ProductCode, property)       ' Get product info
 ```
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Create new module src/office_janitor/msi_api.py
 
 class WindowsInstaller:
     """
@@ -1094,10 +1073,9 @@ class WindowsInstaller:
 3. **Token-based activation files** - filesystem
 4. **OSPP service** - service deletion
 
-**Python TODO:**
+**Historical implementation sketch:**
 
 ```python
-# TODO: Expand licensing.py
 
 def full_license_cleanup(*, dry_run: bool, keep_license: bool = False) -> dict:
     """

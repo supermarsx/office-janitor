@@ -21,6 +21,44 @@ searchable: true
 
 Run `.\office-janitor.exe` with no arguments for the interactive menu. The rest of the guide uses `office-janitor`; substitute `.\office-janitor.exe` when running the downloaded file from its own directory.
 
+## Setup executable and MSI
+
+The release page is the source of truth. If your chosen release lists `office-janitor-setup.exe` or `office-janitor.msi`, download that file and the matching `checksums.sha256`. Compare its SHA-256 digest before running it. If those installers are absent, use the portable executable above; older releases may not include them.
+
+## Scoop
+
+Install from this repository's [Scoop bucket](https://github.com/supermarsx/office-janitor/tree/main/bucket):
+
+~~~powershell
+scoop bucket add office-janitor https://github.com/supermarsx/office-janitor
+scoop install office-janitor/office-janitor
+~~~
+
+For a newer published manifest, use `scoop update office-janitor`. Run operations requiring Office changes from an elevated session.
+
+## WinGet (local manifest)
+
+The project ID is `supermarsx.office-janitor`. Use the versioned or `latest` directory in the project's [WinGet manifests](https://github.com/supermarsx/office-janitor/tree/main/winget/supermarsx.office-janitor). These are repository manifests, not confirmation of a listing in WinGet's public source.
+
+From a trusted checkout, enable [local manifests](https://learn.microsoft.com/en-us/windows/package-manager/winget/install#local-install) in an elevated PowerShell session if your policy allows it. Then install from the directory containing all manifest files.
+
+~~~powershell
+winget settings --enable LocalManifestFiles
+winget install --manifest ".\winget\supermarsx.office-janitor\latest"
+~~~
+
+To update a local installation, review and install the new version's manifest. Local-file installation does not add a WinGet source or enable automatic discovery.
+
+## Chocolatey (local package, where provided)
+
+If the release includes `office-janitor.<version>.nupkg`, compare its hash with that release's checksum file and save it to a folder containing just the package version you intend to use. From an elevated PowerShell session:
+
+~~~powershell
+choco install office-janitor --source "C:\Packages\OfficeJanitor"
+~~~
+
+This uses a local package, not the public Chocolatey repository. If the release does not provide a package, use the portable executable or Scoop.
+
 ## Python package
 
 If you use Python 3.9 or newer, a separate virtual environment keeps the package isolated:
