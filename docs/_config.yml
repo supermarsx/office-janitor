@@ -1,0 +1,11 @@
+title: Office Janitor Docs
+description: Install, repair and scrub Microsoft Office from Windows.
+url: https://supermarsx.github.io
+baseurl: /office-janitor
+markdown: kramdown
+kramdown:
+  input: GFM
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true

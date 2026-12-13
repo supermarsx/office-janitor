@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ site.description | escape }}">
+  <meta name="color-scheme" content="dark light">
+  <title>{{ page.title | escape }} · {{ site.title | escape }}</title>
+  <link rel="icon" href="https://github.com/user-attachments/assets/52879012-2302-4086-869e-1684b3a87ad3">
+  <link rel="stylesheet" href="{{ '/assets/terminal.css' | relative_url }}">
+  <script defer src="{{ '/assets/manual.js' | relative_url }}"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="{{ '/' | relative_url }}"><span aria-hidden="true">&gt;_</span> Office Janitor</a>
+    <div class="toplinks"><a href="https://github.com/supermarsx/office-janitor">GitHub</a>
+      <button type="button" class="theme" id="theme" hidden>Toggle light/dark</button></div>
+  </header>
+  <div class="frame">
+    <aside class="rail" aria-label="Documentation navigation">
+      <form class="search" role="search" data-index="{{ '/search.json' | relative_url }}" hidden>
+        <label for="query">Search documentation</label>
+        <input id="query" type="search" placeholder="e.g. quick repair" autocomplete="off">
+        <p id="search-status" role="status"></p><ul id="results"></ul>
+      </form>
+      <nav aria-label="Sections">
+        {% for group in site.data.manual %}
+        <details open>
+          <summary>{{ group.label | escape }}</summary>
+          <ul>{% for item in group.pages %}
+            <li><a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | escape }}</a></li>
+          {% endfor %}</ul>
+        </details>
+        {% endfor %}
+      </nav>
+    </aside>
+    <main class="doc" id="content" tabindex="-1">
+      {{ content }}
+      <footer><a href="https://github.com/supermarsx/office-janitor/edit/main/docs/{{ page.path | split: '/' | last }}">Edit this page on GitHub</a></footer>
+    </main>
+  </div>
+</body>
+</html>

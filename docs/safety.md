@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "Safety guide"
+permalink: /safety/
+searchable: true
+---
+
 # Safety guide
 
 ## Safety Guidance

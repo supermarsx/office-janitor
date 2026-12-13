@@ -1,7 +1,13 @@
+---
+layout: manual
+title: "Remove Office"
+permalink: /remove/
+searchable: true
+---
+
 # Remove Office and scrub leftovers
 
-!!! warning "Preview first"
-    Removal changes the local machine. Read the [safety guide](safety.md), validate the scope and back up data before proceeding.
+> **Preview first.** Removal changes the local machine. Read the [safety guide](safety.md), validate the scope and back up data before proceeding.
 
 ## Office Removal & Scrubbing
 

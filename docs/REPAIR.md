@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "Repair internals"
+permalink: /REPAIR/
+searchable: true
+---
+
 # Office Click-to-Run Repair Guide
 
 This document provides comprehensive documentation for the Office repair functionality in Office Janitor.

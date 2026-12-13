@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "Troubleshooting"
+permalink: /troubleshooting/
+searchable: true
+---
+
 # Logs and troubleshooting
 
 ## Logging & Diagnostics

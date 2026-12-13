@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "Configuration"
+permalink: /config/
+searchable: true
+---
+
 # Configuration files
 
 ## Configuration Files

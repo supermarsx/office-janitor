@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "Repair Office"
+permalink: /repair-guide/
+searchable: true
+---
+
 # Repair Click-to-Run Office
 
 ## Office Repair

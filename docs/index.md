@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "Home"
+permalink: /
+searchable: true
+---
+
 # Office Janitor documentation
 
 <div class="oj-terminal" aria-label="Office Janitor">
@@ -8,7 +15,8 @@
 
 A command-line and interactive terminal utility for Microsoft Office on Windows. Use the sidebar or search to find the workflow you need.
 
-<div class="grid cards" markdown>
+<div class="oj-cards" markdown="1">
+
 
 - **[Get started](getting-started.md)**  
   Download the release, verify its hash and preview a change.
@@ -27,6 +35,7 @@ A command-line and interactive terminal utility for Microsoft Office on Windows.
 
 - **[Troubleshoot](troubleshooting.md)**  
   Find logs, export a diagnostic plan and report a problem.
+
 
 </div>
 

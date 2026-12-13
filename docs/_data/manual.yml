@@ -1,0 +1,38 @@
+- label: Start here
+  pages:
+    - title: "Home"
+      url: /
+    - title: "Get started"
+      url: /getting-started/
+- label: Operations
+  pages:
+    - title: "Install with ODT"
+      url: /install/
+    - title: "Repair Office"
+      url: /repair-guide/
+    - title: "Remove Office"
+      url: /remove/
+    - title: "Safety guide"
+      url: /safety/
+- label: Reference
+  pages:
+    - title: "CLI, TUI and OffScrub"
+      url: /cli/
+    - title: "Configuration"
+      url: /config/
+    - title: "CLI compatibility"
+      url: /CLI_COMPATIBILITY/
+    - title: "Repair internals"
+      url: /REPAIR/
+    - title: "Troubleshooting"
+      url: /troubleshooting/
+- label: Development
+  pages:
+    - title: "Build and contribute"
+      url: /development/
+    - title: "2025 gap analysis"
+      url: /GAP_ANALYSIS_2025/
+    - title: "Microsoft KB comparison"
+      url: /MS_KB_GAP_ANALYSIS/
+    - title: "Scrubber gap analysis"
+      url: /SCRUBBER_GAP_ANALYSIS/

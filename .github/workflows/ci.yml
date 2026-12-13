@@ -7,13 +7,10 @@ name: CI
 on:
   push:
     branches: ["main", "master"]
-    # Documentation-only pushes are handled by pages.yml.
+    # GitHub Pages serves docs/ independently from the application workflow.
     paths-ignore:
       - 'readme.md'
       - 'docs/**'
-      - 'mkdocs.yml'
-      - 'requirements-docs.txt'
-      - '.github/workflows/pages.yml'
   pull_request:
   workflow_dispatch:
     inputs:

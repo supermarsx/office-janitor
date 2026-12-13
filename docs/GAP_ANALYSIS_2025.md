@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "2025 gap analysis"
+permalink: /GAP_ANALYSIS_2025/
+searchable: true
+---
+
 # Office Janitor - Comprehensive Gap Analysis (2025)
 
 > **Generated:** Based on spec.md requirements, OfficeScrubber.cmd, and OffScrub*.vbs legacy scripts.

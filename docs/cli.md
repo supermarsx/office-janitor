@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "CLI, TUI and OffScrub"
+permalink: /cli/
+searchable: true
+---
+
 # CLI reference
 
 Check `office-janitor --help` and `office-janitor <command> --help` for the options available in your build.

@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "CLI compatibility"
+permalink: /CLI_COMPATIBILITY/
+searchable: true
+---
+
 # OffScrub CLI Compatibility Matrix
 
 | Legacy Script | Switch | Native Equivalent | Notes |

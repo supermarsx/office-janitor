@@ -1,0 +1,10 @@
+---
+layout: null
+permalink: /search.json
+---
+[
+{% assign pages = site.pages | where: "searchable", true %}
+{% for entry in pages %}
+  {"title": {{ entry.title | jsonify }}, "url": {{ entry.url | relative_url | jsonify }}, "text": {{ entry.content | markdownify | strip_html | normalize_whitespace | jsonify }}}{% unless forloop.last %},{% endunless %}
+{% endfor %}
+]

@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "Get started"
+permalink: /getting-started/
+searchable: true
+---
+
 # Get started
 
 ## Windows executable

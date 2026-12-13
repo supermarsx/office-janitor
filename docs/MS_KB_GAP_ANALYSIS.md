@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "Microsoft KB comparison"
+permalink: /MS_KB_GAP_ANALYSIS/
+searchable: true
+---
+
 # Office Janitor: Microsoft KB 4e2904ea Gap Analysis
 
 **Source:** [Manually uninstall Office (KB 4e2904ea)](https://support.microsoft.com/en-us/office/manually-uninstall-office-4e2904ea-25c8-4544-99ee-17696bb3027b)

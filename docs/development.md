@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "Build and contribute"
+permalink: /development/
+searchable: true
+---
+
 # Develop and build
 
 ## Run the source checkout

@@ -1,3 +1,10 @@
+---
+layout: manual
+title: "Install with ODT"
+permalink: /install/
+searchable: true
+---
+
 # Install Office with ODT
 
 ## ODT Installation
