@@ -40,7 +40,7 @@ office-janitor remove `
 office-janitor remove --yes --quiet --no-restore-point
 
 # Log to network share
-office-janitor remove --logdir "\\server\logs\%COMPUTERNAME%"
+office-janitor remove --logdir "\\server\logs\$env:COMPUTERNAME"
 ```
 
 ---

@@ -23,7 +23,7 @@ Office Janitor uses a subcommand-based interface. Run `office-janitor <command> 
 
 ### Global Options
 
-Available with all commands:
+Common options on the main command and supported subcommands. Check `--help` for the scope of each option.
 
 | Flag | Description |
 |------|-------------|
@@ -72,8 +72,8 @@ office-janitor repair [OPTIONS]
 |------|-------------|
 | `--quick` | Quick local repair |
 | `--full` | Full online repair from CDN |
-| `--config NAME` | Use OEM configuration preset |
-| `--config-file XML` | Custom XML configuration |
+| `--odt --preset NAME` | Use an OEM configuration preset |
+| `--odt --repair-config XML` | Custom XML configuration |
 | `--culture LANG` | Language for repair (default: en-us) |
 | `--platform ARCH` | Architecture (x86/x64) |
 | `--visible` | Show repair UI |
@@ -129,7 +129,6 @@ office-janitor odt [OPTIONS]
 
 | Flag | Description |
 |------|-------------|
-| `--build` | Generate configuration XML |
 | `--download DIR` | Download Office source files |
 | `--removal` | Generate removal XML |
 | `--remove-msi` | Include RemoveMSI element |
@@ -148,11 +147,10 @@ office-janitor license [OPTIONS]
 
 | Flag | Description |
 |------|-------------|
-| `--clean-all` | Clean all license types |
+| `--clean` | Clean all license types |
 | `--clean-spp` | Clean SPP tokens (KMS/MAK) |
 | `--clean-ospp` | Clean OSPP tokens |
 | `--clean-vnext` | Clean vNext/device licensing |
-| `--keep-license` | Preserve licenses during removal |
 
 ### C2R Command
 
@@ -176,6 +174,7 @@ Available with `remove` command:
 | `--keep-templates` | Preserve templates |
 | `--keep-user-settings` | Preserve settings |
 | `--keep-outlook-data` | Preserve Outlook data |
+| `--keep-license` | Preserve license data during removal |
 | `--delete-user-settings` | Remove settings |
 | `--clean-shortcuts` | Remove shortcuts |
 

@@ -96,7 +96,7 @@ office-janitor remove --registry-only
 
 ```powershell
 # Clean all Office licenses
-office-janitor license --clean-all
+office-janitor license --clean
 
 # Clean SPP tokens only (KMS/MAK)
 office-janitor license --clean-spp

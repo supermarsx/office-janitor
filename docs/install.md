@@ -103,7 +103,7 @@ office-janitor install `
   --exclude-app Lync
 
 # Generate XML without installing
-office-janitor odt --build --preset office2024-x64 --output install.xml
+office-janitor odt --preset office2024-x64 --output install.xml
 
 # Download for offline installation
 office-janitor odt --download "D:\OfficeSource" `

@@ -72,7 +72,7 @@ office-janitor repair --quick --platform x64
 office-janitor repair --full --visible
 
 # Use custom XML configuration
-office-janitor repair --config-file "C:\path\to\config.xml"
+office-janitor repair --odt --repair-config "C:\path\to\config.xml"
 
 # Skip confirmation prompts
 office-janitor repair --quick --yes
@@ -84,7 +84,7 @@ office-janitor repair --quick --yes
 |--------|-------------|---------|
 | `--quick` | Quick local repair | - |
 | `--full` | Full online repair from CDN | - |
-| `--config-file XML` | Custom XML configuration file | - |
+| `--odt --repair-config XML` | Custom XML configuration file | - |
 | `--culture LANG` | Language code (e.g., `en-us`, `de-de`) | `en-us` |
 | `--platform ARCH` | Architecture: `x86` or `x64` | Auto-detected |
 | `--visible` | Show repair progress UI | Silent |

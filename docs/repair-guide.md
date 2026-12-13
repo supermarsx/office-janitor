@@ -55,15 +55,15 @@ Use bundled configuration presets for repair/reconfiguration:
 office-janitor repair --help
 
 # Quick repair preset
-office-janitor repair --config quick-repair
+office-janitor repair --odt --preset quick-repair
 
 # Full repair preset  
-office-janitor repair --config full-repair
+office-janitor repair --odt --preset full-repair
 
 # Repair specific products
-office-janitor repair --config proplus-x64
-office-janitor repair --config business-x64
-office-janitor repair --config office2024-x64
+office-janitor repair --odt --preset proplus-x64
+office-janitor repair --odt --preset business-x64
+office-janitor repair --odt --preset office2024-x64
 
 # Remove all C2R products
 office-janitor c2r --remove
@@ -92,7 +92,7 @@ Available OEM presets:
 Use your own XML configuration:
 
 ```powershell
-office-janitor repair --config-file "C:\Configs\custom_repair.xml"
+office-janitor repair --odt --repair-config "C:\Configs\custom_repair.xml"
 ```
 
 ---
