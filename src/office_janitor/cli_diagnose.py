@@ -52,6 +52,11 @@ def add_diagnose_subcommand_options(parser: argparse.ArgumentParser) -> None:
 
     diag_opts = parser.add_argument_group("Diagnostic Options")
     diag_opts.add_argument(
+        "--outlook-scan",
+        action="store_true",
+        help="Report local classic Outlook configuration without elevation or changes.",
+    )
+    diag_opts.add_argument(
         "-i",
         "--inventory",
         metavar="FILE",

@@ -9,6 +9,7 @@ like elevation, logging, and console configuration.
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import os
 import pathlib
@@ -249,13 +250,65 @@ def _main_impl(argv: Iterable[str] | None = None) -> int:
     """!
     @brief Implementation of main() wrapped with KeyboardInterrupt handling.
     """
+    # Parse before startup chatter so dedicated reports can be machine-readable.
+    parser = build_arg_parser()
+    args = parser.parse_args(list(argv) if argv is not None else None)
+
+    if args.command == "diagnose" and args.outlook_scan:
+        from .outlook_scan import scan_outlook
+
+        report = scan_outlook()
+        print(json.dumps(report, indent=2))
+        return 0 if report["status"] == "completed" else 1
+
+    if args.command == "license":
+        if args.reset_local_activation is not None:
+            from .local_activation import reset_local_activation
+
+            if args.confirm_reset and getattr(args, "dry_run", False):
+                parser.error("--confirm-reset cannot be combined with --dry-run")
+            if any(
+                getattr(args, name, False)
+                for name in (
+                    "license_list_products",
+                    "license_list_tokens",
+                    "license_export",
+                    "license_backup",
+                    "license_keep_kms",
+                    "license_keep_mak",
+                    "license_all_users",
+                    "config",
+                    "tui",
+                )
+            ):
+                parser.error("Use the targeted activation reset on its own.")
+            return reset_local_activation(args.reset_local_activation, apply=args.confirm_reset)
+        if args.confirm_reset:
+            parser.error("--confirm-reset requires --reset-local-activation")
+        if any(
+            getattr(args, name, False)
+            for name in (
+                "license_status",
+                "license_clean",
+                "license_clean_spp",
+                "license_clean_ospp",
+                "license_clean_vnext",
+                "license_list_products",
+                "license_list_tokens",
+                "license_export",
+                "license_backup",
+                "license_keep_kms",
+                "license_keep_mak",
+                "license_all_users",
+            )
+        ):
+            parser.error("That legacy license CLI action is not implemented.")
+        args.show_help.print_help()
+        return 0
+
     progress("=" * 60)
     progress("Office Janitor - Main Entry Point")
     progress("=" * 60)
-
-    # Phase 0: Pre-parse for ODT listing commands (no elevation needed)
-    parser = build_arg_parser()
-    args = parser.parse_args(list(argv) if argv is not None else None)
 
     # Show subcommand help if invoked without action-specific arguments
     show_help_parser = getattr(args, "show_help", None)
@@ -401,6 +454,7 @@ def _main_impl(argv: Iterable[str] | None = None) -> int:
         machine_log,
         logdir_path,
         limited_user=limited_flag or None,
+        fast_mode=mode == "diagnose",
     )
     item_count = sum(len(v) if hasattr(v, "__len__") else 0 for v in inventory.values())
     progress(f"Detection complete: {item_count} items found", indent=1)
@@ -501,15 +555,16 @@ def _main_impl(argv: Iterable[str] | None = None) -> int:
         raise
     except (OSError, PermissionError) as err:
         # These are potentially fatal - system-level failures
-        fatal_error = str(err)
+        fatal_error = str(err) or type(err).__name__
         progress(f"Fatal error: {err}", indent=1, newline=False)
         progress_fail()
         human_log.error("Fatal execution error: %s", err)
     except Exception as err:  # noqa: BLE001
-        # Log but don't treat as fatal - execution may have partially succeeded
+        # Partial execution is not a successful result for a caller or CI.
+        fatal_error = str(err) or type(err).__name__
         progress(f"Error during execution: {err}", indent=1, newline=False)
         progress_fail()
-        human_log.exception("Error during plan execution (non-fatal)")
+        human_log.exception("Error during plan execution")
 
     # Stop spinner before final messages
     spinner.clear_task()

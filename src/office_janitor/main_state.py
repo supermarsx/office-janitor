@@ -137,6 +137,8 @@ def determine_mode(args: argparse.Namespace) -> str:
         return "auto-repair"
 
     if command == "remove":
+        if getattr(args, "cleanup_only", False):
+            return "cleanup-only"
         # Check target selection
         target = getattr(args, "target", None)
         if target:
@@ -251,6 +253,7 @@ def build_app_state(
             machine_log,
             logdir_path,
             limited_user=bool(getattr(args, "limited_user", False)),
+            fast_mode=True,  # Interactive inventory can be invoked as a diagnostic.
         )
 
     def planner(
@@ -336,6 +339,7 @@ def run_detection(
     log_directory: pathlib.Path | str | None = None,
     *,
     limited_user: bool | None = None,
+    fast_mode: bool = False,
 ) -> dict[str, object]:
     """!
     @brief Execute inventory gathering, persist artifacts, and emit telemetry.
@@ -387,12 +391,12 @@ def run_detection(
 
     progress("Gathering Office inventory...", indent=2)
     try:
+        probe_options = {"fast_mode": True} if fast_mode else {}
         if limited_user:
-            inventory = detect.gather_office_inventory(
-                limited_user=True, progress_callback=progress_callback
-            )
-        else:
-            inventory = detect.gather_office_inventory(progress_callback=progress_callback)
+            probe_options["limited_user"] = True
+        inventory = detect.gather_office_inventory(
+            progress_callback=progress_callback, **probe_options
+        )
         progress("Inventory collection complete", indent=2, newline=False)
         progress_ok()
     except KeyboardInterrupt:

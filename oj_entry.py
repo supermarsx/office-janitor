@@ -18,6 +18,9 @@ __all__ = ["main"]
 
 _STARTUP_TIME = time.perf_counter()
 
+# Machine-readable Outlook reports must not inherit the bootstrap banner.
+_INIT_OUT = sys.stderr if "--outlook-scan" in sys.argv[1:] else sys.stdout
+
 
 def _elapsed_secs() -> float:
     """Return seconds since startup."""
@@ -28,21 +31,21 @@ def _log_init(message: str, *, newline: bool = True) -> None:
     """Print an initialization progress message with dmesg-style timestamp."""
     timestamp = f"[{_elapsed_secs():12.6f}]"
     if newline:
-        print(f"{timestamp} {message}", flush=True)
+        print(f"{timestamp} {message}", flush=True, file=_INIT_OUT)
     else:
-        print(f"{timestamp} {message}", end="", flush=True)
+        print(f"{timestamp} {message}", end="", flush=True, file=_INIT_OUT)
 
 
 def _log_ok(extra: str = "") -> None:
     """Print OK status in Linux init style [  OK  ]."""
     suffix = f" {extra}" if extra else ""
-    print(f" [  \033[32mOK\033[0m  ]{suffix}", flush=True)
+    print(f" [  \033[32mOK\033[0m  ]{suffix}", flush=True, file=_INIT_OUT)
 
 
 def _log_fail(reason: str = "") -> None:
     """Print FAIL status in Linux init style [FAILED]."""
     suffix = f" ({reason})" if reason else ""
-    print(f"\r[\033[31mFAILED\033[0m]{suffix}", flush=True)
+    print(f"\r[\033[31mFAILED\033[0m]{suffix}", flush=True, file=_INIT_OUT)
 
 
 # ---------------------------------------------------------------------------

@@ -13,19 +13,12 @@ __all__ = [
 ]
 
 LICENSE_EPILOG = """\
-LICENSE ACTIONS:
-  --status              Show current license status for all products
-  --clean               Remove all Office license tokens
-  --clean-spp           Clean Software Protection Platform tokens only
-  --clean-ospp          Clean Office Software Protection Platform tokens only
-  --clean-vnext         Clean vNext/device-based licensing only
-
 EXAMPLES:
-  office-janitor license --status            # Show license status
-  office-janitor license --clean             # Remove all license tokens
-  office-janitor license --clean-spp         # SPP tokens only
-  office-janitor license --clean-ospp        # OSPP tokens only
-  office-janitor license --backup backup/    # Backup before cleaning
+  office-janitor license --reset-local-activation LICENSE_ID
+  office-janitor license --reset-local-activation LICENSE_ID --confirm-reset
+
+Legacy license flags are accepted only to report that those actions are unavailable.
+This targeted reset does not clean other users, volume keys or Windows sign-in state.
 """
 
 
@@ -42,32 +35,48 @@ def add_license_subcommand_options(parser: argparse.ArgumentParser) -> None:
         "--status",
         action="store_true",
         dest="license_status",
-        help="Show current license status for all Office products.",
+        help=argparse.SUPPRESS,
     )
     action_mode.add_argument(
         "-c",
         "--clean",
         action="store_true",
         dest="license_clean",
-        help="Remove all Office license tokens.",
+        help=argparse.SUPPRESS,
     )
     action_mode.add_argument(
         "--clean-spp",
         action="store_true",
         dest="license_clean_spp",
-        help="Clean Software Protection Platform (SPP) tokens only.",
+        help=argparse.SUPPRESS,
     )
     action_mode.add_argument(
         "--clean-ospp",
         action="store_true",
         dest="license_clean_ospp",
-        help="Clean Office Software Protection Platform (OSPP) tokens only.",
+        help=argparse.SUPPRESS,
     )
     action_mode.add_argument(
         "--clean-vnext",
         action="store_true",
         dest="license_clean_vnext",
-        help="Clean vNext/device-based licensing cache only.",
+        help=argparse.SUPPRESS,
+    )
+
+    action_mode.add_argument(
+        "--reset-local-activation",
+        metavar="LICENSE_ID",
+        help="Preview a reset for one current-user Microsoft 365 work/school license.",
+    )
+    reset_opts = parser.add_mutually_exclusive_group()
+    reset_opts.add_argument(
+        "--confirm-reset", action="store_true", help="Apply the targeted activation reset."
+    )
+    reset_opts.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="Preview only; never reset activation.",
     )
 
     # Options
@@ -77,26 +86,26 @@ def add_license_subcommand_options(parser: argparse.ArgumentParser) -> None:
         "--backup",
         metavar="DIR",
         dest="license_backup",
-        help="Backup license data before cleaning.",
+        help=argparse.SUPPRESS,
     )
     opts.add_argument(
         "--keep-kms",
         action="store_true",
         dest="license_keep_kms",
-        help="Preserve KMS activation when cleaning.",
+        help=argparse.SUPPRESS,
     )
     opts.add_argument(
         "--keep-mak",
         action="store_true",
         dest="license_keep_mak",
-        help="Preserve MAK activation when cleaning.",
+        help=argparse.SUPPRESS,
     )
     opts.add_argument(
         "-A",
         "--all-users",
         action="store_true",
         dest="license_all_users",
-        help="Clean licenses for all user profiles.",
+        help=argparse.SUPPRESS,
     )
 
     # Query options
@@ -105,17 +114,17 @@ def add_license_subcommand_options(parser: argparse.ArgumentParser) -> None:
         "--list-products",
         action="store_true",
         dest="license_list_products",
-        help="List all licensed Office products.",
+        help=argparse.SUPPRESS,
     )
     query_opts.add_argument(
         "--list-tokens",
         action="store_true",
         dest="license_list_tokens",
-        help="List all license tokens (detailed).",
+        help=argparse.SUPPRESS,
     )
     query_opts.add_argument(
         "--export",
         metavar="FILE",
         dest="license_export",
-        help="Export license information to JSON file.",
+        help=argparse.SUPPRESS,
     )

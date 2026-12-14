@@ -126,6 +126,24 @@ office-janitor diagnose [OPTIONS]
 | `--plan FILE` | Export plan to JSON |
 | `--json` | JSON output to stdout |
 
+#### Classic Outlook configuration scan
+
+```powershell
+office-janitor diagnose --outlook-scan > outlook-report.json
+```
+
+Run it while signed in as the affected Windows user. It doesn't request elevation,
+open Outlook, test the network, or modify Office. The JSON reports Outlook registration,
+Click-to-Run build and architecture, profile counts and default-profile consistency,
+Autodiscover exclusions, and COM add-in registration counts. It omits account and
+profile names, credentials, data-file paths, and mailbox contents. Exit 0 means the
+local checks completed, not that Outlook is healthy. Partial or unsupported scans
+return nonzero and explain why.
+
+For Microsoft's full classic Outlook scan, including mailbox configuration and
+Microsoft's own rules, use [Outlook Scan in Get Help](https://learn.microsoft.com/en-us/troubleshoot/microsoft-365/admin/miscellaneous/get-help-outlook-scan).
+That's not reproduced by this local scan. Neither scan targets new Outlook.
+
 ### ODT Command
 
 Generate ODT XML configurations:
@@ -146,18 +164,23 @@ office-janitor odt [OPTIONS]
 
 ### License Command
 
-Office license management:
+#### Reset one local Microsoft 365 activation
+
+From the affected user's **non-elevated** Windows session, look up the product's
+`EWW_` license ID with [Microsoft's installed vnextdiag.ps1](https://learn.microsoft.com/en-us/microsoft-365-apps/licensing-activation/vnextdiag).
+Its list output can contain an email address and tenant ID; don't post it unredacted.
+Save your work and close Office first. Use the first command to preview and add
+`--confirm-reset` only when you want the change:
 
 ```powershell
-office-janitor license [OPTIONS]
+office-janitor license --reset-local-activation LICENSE_ID
+office-janitor license --reset-local-activation LICENSE_ID --confirm-reset
 ```
 
-| Flag | Description |
-|------|-------------|
-| `--clean` | Clean all license types |
-| `--clean-spp` | Clean SPP tokens (KMS/MAK) |
-| `--clean-ospp` | Clean OSPP tokens |
-| `--clean-vnext` | Clean vNext/device licensing |
+This asks Microsoft’s installed tool to clear the selected work/school user activation
+so Office can reactivate. It does not remove Office, profiles, mail files, other users'
+activations, device join state, or volume keys. Sign in again and verify activation in
+Office afterward. This is not the broader [Microsoft enterprise activation reset](https://learn.microsoft.com/en-us/troubleshoot/microsoft-365-apps/activation/reset-activation-state).
 
 ### C2R Command
 

@@ -1091,7 +1091,10 @@ def gather_office_inventory(
         result = elevation.run_as_limited_user(
             [sys.executable, "-m", "office_janitor.detect"],
             event="detect_deelevate",
-            env_overrides={"OFFICE_JANITOR_DEELEVATED": "1"},
+            env_overrides={
+                "OFFICE_JANITOR_DEELEVATED": "1",
+                "OFFICE_JANITOR_DETECT_FAST": "1" if fast_mode else "0",
+            },
         )
         if result.returncode == 0 and result.stdout:
             try:
@@ -1454,7 +1457,7 @@ def main() -> int:
     @brief Module entry point returning inventory as JSON to stdout.
     """
 
-    payload = gather_office_inventory()
+    payload = gather_office_inventory(fast_mode=os.environ.get("OFFICE_JANITOR_DETECT_FAST") == "1")
     try:
         sys.stdout.write(json.dumps(payload, default=str))
     except Exception:
