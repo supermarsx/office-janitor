@@ -104,4 +104,4 @@ office-janitor repair --odt --repair-config "C:\Configs\custom_repair.xml"
 
 ---
 
-See the [detailed repair reference](REPAIR.md) for the architecture and edge cases.
+See [troubleshooting](troubleshooting.md) for logs and common failures, or use the [CLI reference](cli.md#repair-command) for supported switches.

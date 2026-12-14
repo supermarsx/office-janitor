@@ -14,7 +14,7 @@ searchable: true
 | All | `/NOREBOOT` | `--no-reboot` | Suppresses reboot recommendations bit; exit code keeps reboot bit otherwise. |
 | All | `/TR`, `/TESTRERUN` | rerun count | Executes uninstall twice to mirror OffScrub test reruns. |
 | All | `/S`, `/SKIPSD` | `skip_shortcut_detection` | Skips Start Menu shortcut cleanup. |
-| All | `/KL`, `/KEEPLICENSE` | `keep_license` | Skips license/cache cleanup when set. |
+| All | `/KL`, `/KEEPLICENSE` | `keep_license` | Skips the dedicated license cleanup step. Do not rely on it to preserve all activation data in aggressive or general scrub modes. |
 | C2R | `/OFFLINE`, `/FORCEOFFLINE` | `offline` flag | Marks Click-to-Run target offline for uninstall. |
 | C2R | `/LOG <path>` | `log_directory` | Path captured for parity; native logging uses `logging_ext`. |
 | C2R | `/RETERRORORSUCCESS` | return-success-on-error | Normalises non-zero exit codes to success (reboot bit preserved). |
