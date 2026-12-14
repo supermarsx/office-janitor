@@ -36,8 +36,8 @@ A command-line and interactive terminal utility for Microsoft Office on Windows.
 - **[Command builder](command-builder.md)**
   Generate and copy a diagnostic or preview command in your browser.
 
-- **[Compare removal tools](compare.md)**
-  See when to choose Office Janitor, OffScrub or Microsoft’s supported routes.
+- **[Compare Office tools](compare.md)**
+  Compare install, repair, diagnostics and removal across Office Janitor and Microsoft’s tools.
 
 - **[Configuration builders](config.md)**
   Copy or download Office Janitor JSON and Microsoft ODT XML locally.

@@ -45,7 +45,7 @@ irm https://raw.githubusercontent.com/supermarsx/office-janitor/main/scripts/ins
 | Preview a repeatable Office LTSC deployment | [Choose an ODT preset and preview it](https://supermarsx.github.io/office-janitor/examples/#preview-an-office-deployment) |
 | Troubleshoot an existing Click-to-Run installation | [Compare quick and full repair](https://supermarsx.github.io/office-janitor/repair-guide/) |
 | Deal with an old or incomplete uninstallation | [Preview a scoped cleanup](https://supermarsx.github.io/office-janitor/remove/) before any live change |
-| Choose between Office Janitor and Microsoft’s tools | [Compare removal options](https://supermarsx.github.io/office-janitor/compare/) |
+| Choose between Office Janitor and Microsoft’s tools | [Compare Office tools](https://supermarsx.github.io/office-janitor/compare/) |
 
 ## Most-used commands
 
