@@ -15,6 +15,7 @@ killing any tracked subprocesses.
 from __future__ import annotations
 
 import atexit
+import concurrent.futures
 import os
 import signal
 import subprocess
@@ -834,16 +835,21 @@ def wait_for_futures(
                 pending.remove(name)
 
         if pending:
-            # Check overall timeout
+            wait_timeout = poll_interval
             if timeout is not None:
                 elapsed = time.monotonic() - start
                 if elapsed >= timeout:
                     for name in pending:
                         futures[name].cancel()
                     raise TimeoutError(f"Timed out after {elapsed:.1f}s")
+                wait_timeout = min(wait_timeout, timeout - elapsed)
 
-            # Sleep briefly before next poll
-            time.sleep(poll_interval)
+            # Wake on progress; retain bounded polls to observe spinner cancellation.
+            concurrent.futures.wait(
+                [futures[name] for name in pending],
+                timeout=wait_timeout,
+                return_when=concurrent.futures.FIRST_COMPLETED,
+            )
 
     # Re-raise any errors that occurred
     if errors:
