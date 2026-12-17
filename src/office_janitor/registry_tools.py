@@ -215,6 +215,25 @@ def _iter_access_masks(access: int, view: str | None) -> Iterator[int]:
         yield mask
 
 
+def key_is_confirmed_absent(root: int, path: str) -> bool:
+    """Return true only when every native registry view reports a missing key."""
+    if winreg is None:  # pragma: no cover - defensive guard for type checkers.
+        return False
+
+    for access in _iter_access_masks(_WINREG_KEY_READ, "auto"):
+        try:
+            handle = winreg.OpenKey(root, path, 0, access)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            # Permission errors and other failures are not evidence of absence.
+            return False
+        else:
+            winreg.CloseKey(handle)
+            return False
+    return True
+
+
 @contextmanager
 def open_key(
     root: int, path: str, *, access: int | None = None, view: str | None = None
