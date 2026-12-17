@@ -22,6 +22,21 @@ _STARTUP_TIME = time.perf_counter()
 _INIT_OUT = sys.stderr if "--outlook-scan" in sys.argv[1:] else sys.stdout
 
 
+def _quiet_bootstrap(argv: list[str]) -> bool:
+    """Suppress progress for simple help/version and dedicated scan commands."""
+    if argv and argv[0] == "--_elevated-marker":
+        argv = argv[1:]
+    if os.environ.get("OFFICE_JANITOR_BOOTSTRAP_DEBUG") == "1":
+        return False
+    if argv in (["--version"], ["--help"], ["-h"], ["diagnose", "--outlook-scan"]):
+        return True
+    # Subcommand help. Leave ambiguous invocations and all operations unchanged.
+    return len(argv) == 2 and not argv[0].startswith("-") and argv[1] in {"--help", "-h"}
+
+
+_QUIET_INIT = _quiet_bootstrap(sys.argv[1:])
+
+
 def _elapsed_secs() -> float:
     """Return seconds since startup."""
     return time.perf_counter() - _STARTUP_TIME
@@ -29,6 +44,8 @@ def _elapsed_secs() -> float:
 
 def _log_init(message: str, *, newline: bool = True) -> None:
     """Print an initialization progress message with dmesg-style timestamp."""
+    if _QUIET_INIT:
+        return
     timestamp = f"[{_elapsed_secs():12.6f}]"
     if newline:
         print(f"{timestamp} {message}", flush=True, file=_INIT_OUT)
@@ -38,6 +55,8 @@ def _log_init(message: str, *, newline: bool = True) -> None:
 
 def _log_ok(extra: str = "") -> None:
     """Print OK status in Linux init style [  OK  ]."""
+    if _QUIET_INIT:
+        return
     suffix = f" {extra}" if extra else ""
     print(f" [  \033[32mOK\033[0m  ]{suffix}", flush=True, file=_INIT_OUT)
 
@@ -45,7 +64,8 @@ def _log_ok(extra: str = "") -> None:
 def _log_fail(reason: str = "") -> None:
     """Print FAIL status in Linux init style [FAILED]."""
     suffix = f" ({reason})" if reason else ""
-    print(f"\r[\033[31mFAILED\033[0m]{suffix}", flush=True, file=_INIT_OUT)
+    stream = sys.stderr if _QUIET_INIT else _INIT_OUT
+    print(f"\r[\033[31mFAILED\033[0m]{suffix}", flush=True, file=stream)
 
 
 # ---------------------------------------------------------------------------
