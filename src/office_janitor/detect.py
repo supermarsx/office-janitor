@@ -887,7 +887,7 @@ def detect_msi_installations(
     return installations
 
 
-def detect_c2r_installations() -> list[DetectedInstallation]:
+def detect_c2r_installations(*, skip_absent_powershell: bool = False) -> list[DetectedInstallation]:
     """!
     @brief Probe Click-to-Run configuration to describe installed suites.
     """
@@ -895,7 +895,12 @@ def detect_c2r_installations() -> list[DetectedInstallation]:
     installations: list[DetectedInstallation] = []
 
     for hive, config_path in constants.C2R_CONFIGURATION_KEYS:
-        config_values = _read_values_with_fallback(hive, config_path)
+        if skip_absent_powershell and sys.platform == "win32":
+            config_values = _safe_read_values(hive, config_path)
+            if not config_values and not registry_tools.key_is_confirmed_absent(hive, config_path):
+                config_values = _powershell_read_values(hive, config_path)
+        else:
+            config_values = _read_values_with_fallback(hive, config_path)
         if not config_values:
             continue
 
@@ -1170,7 +1175,12 @@ def gather_office_inventory(
 
     def _detect_c2r() -> list[dict[str, object]]:
         _report("Scanning Click-to-Run installations")
-        result = [entry.to_dict() for entry in detect_c2r_installations()]
+        entries = (
+            detect_c2r_installations(skip_absent_powershell=True)
+            if fast_mode
+            else detect_c2r_installations()
+        )
+        result = [entry.to_dict() for entry in entries]
         _report("Scanning Click-to-Run installations", "ok")
         return result
 
