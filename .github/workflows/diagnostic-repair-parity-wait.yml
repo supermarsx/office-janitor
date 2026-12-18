@@ -1,0 +1,30 @@
+name: Repair parity diagnostics
+on:
+  push:
+    branches: [diagnostics/repair-parity-wait]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install test dependencies
+        run: |
+          pip install -e .
+          pip install pytest pytest-cov
+      - name: Verify repair hotkeys and read-only probe wait
+        run: pytest -q -vv tests/test_tui.py tests/test_spinner_probe_wait.py
+      - name: Full regression suite
+        run: pytest -q --tb=short

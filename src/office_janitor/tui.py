@@ -340,6 +340,7 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
             "full-removal": ("Complete Office Removal", False),
         }
         # Currently selected ODT preset
+        self.selected_repair_type = ""
         self.selected_odt_preset: str | None = None
         # Locale selection for ODT install (code -> (display_name, selected))
         self.odt_locales: dict[str, tuple[str, bool]] = {
@@ -644,7 +645,15 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
                 self._activate_nav()
                 return
             if command == "f10":
-                self._handle_run()
+                if self.navigation[self.nav_index].name in {
+                    "repair_quick",
+                    "repair_full",
+                    "odt_repair",
+                    "run_repair",
+                }:
+                    self._activate_nav()
+                elif self.current_mode != "repair":
+                    self._handle_run()
                 return
 
         self._handle_content_key(command)
@@ -676,7 +685,9 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
             pane.cursor = max(0, pane.cursor - jump)
             return
         if command == "f10":
-            if self.active_tab == "targeted":
+            if self.active_tab in {"repair_quick", "repair_full", "run_repair"}:
+                self._handle_repair_run()
+            elif self.active_tab == "targeted":
                 self._handle_targeted(execute=True)
             elif self.active_tab == "auto":
                 self._handle_auto_all()
@@ -698,14 +709,16 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
                 self._handle_licensing_cleanup()
             elif self.active_tab == "license_status":
                 self._handle_license_status()
-            else:
+            elif self.current_mode != "repair":
                 self._handle_run()
             return
         if command == "f1":
             self._show_help()
             return
         if command == "enter":
-            if self.active_tab == "plan":
+            if self.active_tab in {"repair_quick", "repair_full", "run_repair"}:
+                self._handle_repair_run()
+            elif self.active_tab == "plan":
                 self._handle_plan()
             elif self.active_tab == "run":
                 self._handle_run()

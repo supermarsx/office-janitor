@@ -8,7 +8,7 @@ from collections import deque
 from io import StringIO
 from types import SimpleNamespace
 
-from src.office_janitor import tui, tui_helpers
+from src.office_janitor import tui, tui_actions, tui_helpers
 
 
 def test_enable_windows_ansi_returns_bool(monkeypatch):
@@ -1531,3 +1531,63 @@ def test_c2r_channel_selection(monkeypatch):
     selected_count = sum(1 for _, (_, sel) in interface.c2r_channels.items() if sel)
     assert selected_count == 1
     assert interface.selected_c2r_channel is not None
+
+
+def test_full_repair_selection_and_f10_do_not_fall_through_to_scrub(monkeypatch):
+    from src.office_janitor import repair
+
+    state, calls = _make_app_state()
+    state["args"].dry_run = True
+    interface = tui.OfficeJanitorTUI(state)
+    _select_mode(interface, "repair")
+    executed = []
+    monkeypatch.setattr(interface, "_render", lambda: None)
+    monkeypatch.setattr(tui_actions.spinner_module, "start_spinner_thread", lambda: None)
+    monkeypatch.setattr(tui_actions.spinner_module, "set_task", lambda label: None)
+    monkeypatch.setattr(tui_actions.spinner_module, "clear_task", lambda: None)
+    monkeypatch.setattr(
+        repair,
+        "full_repair",
+        lambda **kw: executed.append(("full", kw["dry_run"])) or SimpleNamespace(success=True),
+    )
+    monkeypatch.setattr(
+        repair,
+        "quick_repair",
+        lambda **kw: executed.append(("quick", kw["dry_run"])) or SimpleNamespace(success=True),
+    )
+
+    interface.nav_index = next(
+        i for i, item in enumerate(interface.navigation) if item.name == "repair_full"
+    )
+    interface.focus_area = "nav"
+    interface._handle_key("f10")
+    assert interface.active_tab == "repair_full"
+    assert executed == []
+    interface._handle_key("f10")
+    assert executed == [("full", True)]
+
+    interface.nav_index = next(
+        i for i, item in enumerate(interface.navigation) if item.name == "repair_quick"
+    )
+    interface._activate_nav()
+    interface._handle_key("enter")
+    assert executed == [("full", True), ("quick", True)]
+    assert calls["run"] == 0
+
+
+def test_full_repair_decline_does_not_invoke_repair(monkeypatch):
+    from src.office_janitor import repair
+
+    state, calls = _make_app_state()
+    interface = tui.OfficeJanitorTUI(state)
+    _select_mode(interface, "repair")
+    interface._prepare_repair_full()
+    monkeypatch.setattr(interface, "_prompt_confirmation_input", lambda *args: "")
+    invoked = []
+    monkeypatch.setattr(repair, "full_repair", lambda **kw: invoked.append(kw))
+
+    interface._handle_repair_run()
+
+    assert invoked == []
+    assert calls["run"] == 0
+    assert interface.progress_message == "Full Online Repair cancelled"

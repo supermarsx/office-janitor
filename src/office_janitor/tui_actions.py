@@ -85,6 +85,7 @@ class TUIActionsMixin:
     c2r_channels: dict[str, tuple[str, bool]]
     scrub_levels: dict[str, tuple[str, bool]]
     offscrub_scripts: dict[str, tuple[str, bool]]
+    selected_repair_type: str
     selected_odt_preset: str | None
     selected_c2r_channel: str | None
     selected_scrub_level: str
@@ -499,12 +500,14 @@ class TUIActionsMixin:
 
     def _prepare_repair_quick(self) -> None:
         """Prepare quick repair action."""
+        self.selected_repair_type = "quick"
         self.progress_message = "Quick Repair (offline)"
         self._append_status("Quick Repair: Fixes common issues without internet.")
         self._append_status("Runs built-in Office repair. Press Enter/F10 to execute.")
 
     def _prepare_repair_full(self) -> None:
         """Prepare full online repair action."""
+        self.selected_repair_type = "full"
         self.progress_message = "Full Online Repair"
         self._append_status("Online Repair: Downloads fresh files from Microsoft.")
         self._append_status("Requires internet. Press Enter/F10 to execute.")
@@ -519,31 +522,46 @@ class TUIActionsMixin:
         if "dry_run" in self.settings_overrides:
             dry_run = self.settings_overrides["dry_run"]
 
-        # Check if a repair preset is selected, otherwise use quick repair
-        preset = self._get_selected_odt_repair_preset()
-        if preset:
+        # An explicitly selected native mode must not be overridden by a stale ODT preset.
+        if self.active_tab == "odt_repair" or (
+            not self.selected_repair_type and self._get_selected_odt_repair_preset()
+        ):
             self._handle_odt_repair(execute=True)
             return
 
-        # Default to quick repair if no ODT preset selected
-        self.progress_message = "Running Quick Repair..."
-        self._notify("repair.start", "Starting quick repair", dry_run=dry_run)
+        full = self.selected_repair_type == "full"
+        label = "Full Online Repair" if full else "Quick Repair"
+        repair_action = repair.full_repair if full else repair.quick_repair
+        if not dry_run:
+            warning = (
+                " This may reinstall excluded apps and close Office applications."
+                if full
+                else " This may close Office applications."
+            )
+            prompt = f"Run {label} now?{warning} [y/N]: "
+            answer = self._prompt_confirmation_input(label, prompt)
+            if answer.strip().lower() not in {"y", "yes"}:
+                self.progress_message = f"{label} cancelled"
+                self._notify("execution.cancelled", self.progress_message, level="warning")
+                return
+
+        self.progress_message = f"Running {label}..."
+        self._notify("repair.start", f"Starting {label}", dry_run=dry_run)
         self._render()
 
-        # Start persistent spinner
         spinner_module.start_spinner_thread()
-        spinner_module.set_task("Quick Repair")
+        spinner_module.set_task(label)
 
         try:
-            result = repair.quick_repair(dry_run=dry_run, log_callback=self._append_status_live)
+            result = repair_action(dry_run=dry_run, log_callback=self._append_status_live)
             if result.success:
-                self._notify("repair.complete", "Quick repair completed successfully")
-                self._append_status("✓ Quick repair complete")
+                self._notify("repair.complete", f"{label} completed successfully")
+                self._append_status(f"✓ {label} complete")
                 self.progress_message = "Repair complete"
             else:
                 error_msg = result.error_message or f"Exit code {result.return_code}"
-                self._notify("repair.error", f"Quick repair failed: {error_msg}", level="error")
-                self._append_status(f"✗ Quick repair failed: {error_msg}")
+                self._notify("repair.error", f"{label} failed: {error_msg}", level="error")
+                self._append_status(f"✗ {label} failed: {error_msg}")
                 self.progress_message = "Repair failed"
         except Exception as exc:
             self._notify("repair.error", f"Repair error: {exc}", level="error")
@@ -1086,6 +1104,7 @@ class TUIActionsMixin:
         for key in self.odt_repair_presets:
             desc, _ = self.odt_repair_presets[key]
             self.odt_repair_presets[key] = (desc, key == selected_key)
+        self.selected_repair_type = ""
         self.selected_odt_preset = selected_key
         desc, _ = self.odt_repair_presets[selected_key]
         self._append_status(f"Selected: {desc}")
