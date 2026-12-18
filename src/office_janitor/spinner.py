@@ -21,6 +21,7 @@ import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import FIRST_COMPLETED, wait
 from typing import Any, TextIO
 
 # ---------------------------------------------------------------------------
@@ -834,21 +835,27 @@ def wait_for_futures(
                 pending.remove(name)
 
         if pending:
-            # Check overall timeout
+            delay = poll_interval
             if timeout is not None:
                 elapsed = time.monotonic() - start
                 if elapsed >= timeout:
                     for name in pending:
                         futures[name].cancel()
                     raise TimeoutError(f"Timed out after {elapsed:.1f}s")
+                delay = min(delay, timeout - elapsed)
 
-            # Sleep briefly before next poll
-            time.sleep(poll_interval)
+            # Wake immediately when a probe completes. The timeout remains a
+            # cancellation poll, not latency added to every group of probes.
+            wait(
+                [futures[name] for name in pending],
+                timeout=delay,
+                return_when=FIRST_COMPLETED,
+            )
 
     # Re-raise any errors that occurred
     if errors:
         # Raise the first error encountered
-        first_name, first_error = next(iter(errors.items()))
+        first_error = next(iter(errors.values()))
         raise first_error
 
     return results

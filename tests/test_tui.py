@@ -8,7 +8,7 @@ from collections import deque
 from io import StringIO
 from types import SimpleNamespace
 
-from src.office_janitor import tui, tui_helpers
+from src.office_janitor import tui, tui_actions, tui_helpers
 
 
 def test_enable_windows_ansi_returns_bool(monkeypatch):
@@ -1531,3 +1531,159 @@ def test_c2r_channel_selection(monkeypatch):
     selected_count = sum(1 for _, (_, sel) in interface.c2r_channels.items() if sel)
     assert selected_count == 1
     assert interface.selected_c2r_channel is not None
+
+
+def test_full_repair_selection_and_f10_do_not_fall_through_to_scrub(monkeypatch):
+    from src.office_janitor import repair
+
+    state, calls = _make_app_state()
+    state["args"].dry_run = True
+    interface = tui.OfficeJanitorTUI(state)
+    _select_mode(interface, "repair")
+    executed = []
+    monkeypatch.setattr(interface, "_render", lambda: None)
+    monkeypatch.setattr(tui_actions.spinner_module, "start_spinner_thread", lambda: None)
+    monkeypatch.setattr(tui_actions.spinner_module, "set_task", lambda label: None)
+    monkeypatch.setattr(tui_actions.spinner_module, "clear_task", lambda: None)
+    monkeypatch.setattr(
+        repair,
+        "full_repair",
+        lambda **kw: executed.append(("full", kw["dry_run"])) or SimpleNamespace(success=True),
+    )
+    monkeypatch.setattr(
+        repair,
+        "quick_repair",
+        lambda **kw: executed.append(("quick", kw["dry_run"])) or SimpleNamespace(success=True),
+    )
+
+    interface.nav_index = next(
+        i for i, item in enumerate(interface.navigation) if item.name == "repair_full"
+    )
+    interface.focus_area = "nav"
+    interface._handle_key("f10")
+    assert interface.active_tab == "repair_full"
+    assert executed == []
+    interface._handle_key("f10")
+    assert executed == [("full", True)]
+
+    interface.nav_index = next(
+        i for i, item in enumerate(interface.navigation) if item.name == "repair_quick"
+    )
+    interface._activate_nav()
+    interface._handle_key("enter")
+    assert executed == [("full", True), ("quick", True)]
+    assert calls["run"] == 0
+
+
+def test_full_repair_decline_does_not_invoke_repair(monkeypatch):
+    from src.office_janitor import repair
+
+    state, calls = _make_app_state()
+    interface = tui.OfficeJanitorTUI(state)
+    _select_mode(interface, "repair")
+    interface._prepare_repair_full()
+    monkeypatch.setattr(interface, "_prompt_confirmation_input", lambda *args: "")
+    invoked = []
+    monkeypatch.setattr(repair, "full_repair", lambda **kw: invoked.append(kw))
+
+    interface._handle_repair_run()
+
+    assert invoked == []
+    assert calls["run"] == 0
+    assert interface.progress_message == "Full Online Repair cancelled"
+
+
+def test_c2r_preview_hotkeys_only_probe_c2r_and_never_uninstall(monkeypatch):
+    from src.office_janitor import c2r_uninstall, detect, tui_actions
+
+    state, calls = _make_app_state()
+    interface = tui.OfficeJanitorTUI(state)
+    _select_mode(interface, "c2r")
+    interface.nav_index = next(
+        i for i, item in enumerate(interface.navigation) if item.name == "c2r_remove"
+    )
+    candidates = []
+    observed = []
+
+    def probe_c2r():
+        observed.append("c2r")
+        return candidates
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("C2R preview attempted broad discovery or an uninstall")
+
+    monkeypatch.setattr(detect, "detect_c2r_installations", probe_c2r)
+    monkeypatch.setattr(detect, "gather_office_inventory", unexpected)
+    monkeypatch.setattr(c2r_uninstall, "uninstall_products", unexpected)
+    monkeypatch.setattr(interface, "_render", lambda: None)
+    monkeypatch.setattr(tui_actions.spinner_module, "start_spinner_thread", lambda: None)
+    monkeypatch.setattr(tui_actions.spinner_module, "set_task", lambda label: None)
+    monkeypatch.setattr(tui_actions.spinner_module, "clear_task", lambda: None)
+
+    interface._handle_key("f10")
+    assert interface.progress_message == "No C2R installations"
+    assert calls["run"] == 0
+
+    candidates.append(SimpleNamespace(product="Synthetic Office", release_ids=("SyntheticRetail",)))
+    state["args"].dry_run = True
+    interface._handle_key("enter")
+    assert interface.progress_message == "C2R preview complete"
+    assert "[PREVIEW] Synthetic Office (SyntheticRetail)" in interface.status_lines
+    assert observed == ["c2r", "c2r"]
+    assert calls["run"] == 0
+
+
+def test_offscrub_empty_and_explicit_targets_are_preview_only(monkeypatch):
+    from src.office_janitor import detect
+
+    state, calls = _make_app_state()
+    interface = tui.OfficeJanitorTUI(state)
+    _select_mode(interface, "offscrub")
+    interface.nav_index = next(
+        i for i, item in enumerate(interface.navigation) if item.name == "offscrub_run"
+    )
+    hidden_calls = []
+
+    def unexpected(*args, **kwargs):
+        hidden_calls.append("inventory")
+        raise AssertionError("OffScrub target preview must not scan inventory")
+
+    monkeypatch.setattr(detect, "gather_office_inventory", unexpected)
+    interface._handle_key("f10")
+    assert interface.progress_message == "OffScrub selection required"
+    assert not any("[PREVIEW]" in item for item in interface.status_lines)
+
+    description, _ = interface.offscrub_scripts["OffScrub_O16msi.vbs"]
+    interface.offscrub_scripts["OffScrub_O16msi.vbs"] = (description, True)
+    interface._handle_key("enter")
+    assert interface.progress_message == "OffScrub target preview complete"
+    previews = [item for item in interface.status_lines if item.startswith("[PREVIEW]")]
+    assert previews == [f"[PREVIEW] {description} (--version 16)"]
+    assert calls["run"] == 0
+    assert hidden_calls == []
+
+    interface.offscrub_scripts["invalid.vbs"] = ("Unknown", True)
+    interface._handle_key("f10")
+    assert interface.progress_message == "OffScrub preview unavailable"
+
+
+def test_legacy_license_hotkeys_offer_only_targeted_preview(monkeypatch):
+    from src.office_janitor import licensing
+
+    state, calls = _make_app_state()
+    interface = tui.OfficeJanitorTUI(state)
+    _select_mode(interface, "license")
+    interface.nav_index = next(
+        i for i, item in enumerate(interface.navigation) if item.name == "license_remove"
+    )
+    changes = []
+    monkeypatch.setattr(licensing, "cleanup_licenses", lambda *args: changes.append(args))
+
+    interface._handle_key("f10")
+    assert interface.active_tab == "license_remove"
+    interface._handle_key("enter")
+    interface._handle_key("f10")
+    assert "office-janitor license --reset-local-activation LICENSE_ID" in interface.status_lines
+    assert all("confirm-reset" not in line for line in interface.status_lines)
+    assert changes == []
+    assert calls["run"] == 0
