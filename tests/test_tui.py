@@ -1531,3 +1531,43 @@ def test_c2r_channel_selection(monkeypatch):
     selected_count = sum(1 for _, (_, sel) in interface.c2r_channels.items() if sel)
     assert selected_count == 1
     assert interface.selected_c2r_channel is not None
+
+
+def test_c2r_preview_hotkeys_only_probe_c2r_and_never_uninstall(monkeypatch):
+    from src.office_janitor import c2r_uninstall, detect, tui_actions
+
+    state, calls = _make_app_state()
+    interface = tui.OfficeJanitorTUI(state)
+    _select_mode(interface, "c2r")
+    interface.nav_index = next(
+        i for i, item in enumerate(interface.navigation) if item.name == "c2r_remove"
+    )
+    candidates = []
+    observed = []
+
+    def probe_c2r():
+        observed.append("c2r")
+        return candidates
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("C2R preview attempted broad discovery or an uninstall")
+
+    monkeypatch.setattr(detect, "detect_c2r_installations", probe_c2r)
+    monkeypatch.setattr(detect, "gather_office_inventory", unexpected)
+    monkeypatch.setattr(c2r_uninstall, "uninstall_products", unexpected)
+    monkeypatch.setattr(interface, "_render", lambda: None)
+    monkeypatch.setattr(tui_actions.spinner_module, "start_spinner_thread", lambda: None)
+    monkeypatch.setattr(tui_actions.spinner_module, "set_task", lambda label: None)
+    monkeypatch.setattr(tui_actions.spinner_module, "clear_task", lambda: None)
+
+    interface._handle_key("f10")
+    assert interface.progress_message == "No C2R installations"
+    assert calls["run"] == 0
+
+    candidates.append(SimpleNamespace(product="Synthetic Office", release_ids=("SyntheticRetail",)))
+    state["args"].dry_run = True
+    interface._handle_key("enter")
+    assert interface.progress_message == "C2R preview complete"
+    assert "[PREVIEW] Synthetic Office (SyntheticRetail)" in interface.status_lines
+    assert observed == ["c2r", "c2r"]
+    assert calls["run"] == 0

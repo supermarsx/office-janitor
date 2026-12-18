@@ -557,11 +557,10 @@ class TUIActionsMixin:
     # -----------------------------------------------------------------------
 
     def _prepare_c2r_remove(self) -> None:
-        """Prepare Click-to-Run uninstall action."""
-        self.progress_message = "C2R Uninstall"
-        self._append_status("C2R Uninstall: Remove Click-to-Run Office installations.")
-        self._append_status("Uses native OfficeClickToRun.exe for clean removal.")
-        self._append_status("Press Enter/F10 to detect and remove C2R installations.")
+        """Prepare a read-only Click-to-Run uninstall preview."""
+        self.progress_message = "C2R Uninstall Preview"
+        self._append_status("Press Enter/F10 to list detected C2R removal candidates.")
+        self._append_status("This preview does not uninstall Office.")
 
     def _prepare_offscrub(self) -> None:
         """Prepare OffScrub scripts action."""
@@ -608,48 +607,36 @@ class TUIActionsMixin:
         self._append_status(f"{desc} {new_state} — {selected_count} total")
 
     def _handle_c2r_remove(self) -> None:
-        """Execute C2R uninstall action."""
-        from . import c2r_uninstall, detect
-
-        args = self.app_state.get("args")
-        dry_run = bool(getattr(args, "dry_run", False))
-        if "dry_run" in self.settings_overrides:
-            dry_run = self.settings_overrides["dry_run"]
+        """Show Click-to-Run removal candidates without modifying Office."""
+        from . import detect
 
         self.progress_message = "Detecting C2R installations..."
-        self._notify("c2r_remove.start", "Starting C2R removal", dry_run=dry_run)
+        self._notify("c2r_remove.preview", "Scanning C2R removal candidates")
         self._render()
-
-        # Start persistent spinner
         spinner_module.start_spinner_thread()
         spinner_module.set_task("C2R Detection")
 
         try:
-            inventory = detect.gather_office_inventory()
-            c2r_items = inventory.get("c2r", [])
-
+            c2r_items = detect.detect_c2r_installations()
             if not c2r_items:
                 self._append_status("No C2R installations found.")
-                self.progress_message = "No C2R to remove"
+                self.progress_message = "No C2R installations"
                 return
 
             self._append_status(f"Found {len(c2r_items)} C2R installation(s)")
-
-            spinner_module.update_task("C2R Removal")
             for item in c2r_items:
-                config = c2r_uninstall.build_uninstall_config(item)
-                if dry_run:
-                    self._append_status(f"[DRY-RUN] Would uninstall: {item}")
-                else:
-                    c2r_uninstall.uninstall_products(config, dry_run=dry_run)
-                    self._append_status(f"✓ Uninstalled: {item}")
+                release_ids = ", ".join(item.release_ids)
+                release_suffix = f" ({release_ids})" if release_ids else ""
+                self._append_status(f"[PREVIEW] {item.product}{release_suffix}")
 
-            self._notify("c2r_remove.complete", "C2R removal completed")
-            self.progress_message = "C2R removal complete"
+            self._append_status(
+                "No changes made. For removal options, see office-janitor c2r --help."
+            )
+            self.progress_message = "C2R preview complete"
         except Exception as exc:
-            self._notify("c2r_remove.error", f"C2R removal error: {exc}", level="error")
-            self._append_status(f"✗ C2R removal error: {exc}")
-            self.progress_message = "C2R removal failed"
+            self._notify("c2r_remove.error", f"C2R preview error: {exc}", level="error")
+            self._append_status(f"✗ C2R preview error: {exc}")
+            self.progress_message = "C2R preview failed"
         finally:
             spinner_module.clear_task()
 

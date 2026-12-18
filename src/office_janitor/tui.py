@@ -180,7 +180,7 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
             NavigationItem("auto", "Auto Remove All", action=self._handle_auto_all),
             NavigationItem("targeted", "Targeted Remove", action=self._prepare_targeted),
             NavigationItem("scrub_level", "Scrub Level", action=self._prepare_scrub_level),
-            NavigationItem("c2r_remove", "C2R Uninstall", action=self._prepare_c2r_remove),
+            NavigationItem("c2r_remove", "C2R Uninstall Preview", action=self._prepare_c2r_remove),
             NavigationItem("offscrub", "OffScrub Scripts", action=self._prepare_offscrub),
             NavigationItem("licensing", "Licensing Cleanup", action=self._prepare_licensing),
             NavigationItem("cleanup", "Cleanup Only", action=self._handle_cleanup_only),
@@ -218,7 +218,7 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
         ]
         self._c2r_nav = [
             NavigationItem("detect", "Detect Inventory", action=self._handle_detect),
-            NavigationItem("c2r_remove", "Uninstall Product", action=self._prepare_c2r_remove),
+            NavigationItem("c2r_remove", "Uninstall Preview", action=self._prepare_c2r_remove),
             NavigationItem("c2r_repair", "Repair Product", action=self._prepare_c2r_repair),
             NavigationItem("c2r_update", "Force Update", action=self._handle_c2r_update),
             NavigationItem("c2r_channel", "Change Channel", action=self._prepare_c2r_channel),
@@ -644,7 +644,11 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
                 self._activate_nav()
                 return
             if command == "f10":
-                self._handle_run()
+                if self.navigation[self.nav_index].name == "c2r_remove":
+                    self._activate_nav()
+                    self._handle_c2r_remove()
+                else:
+                    self._handle_run()
                 return
 
         self._handle_content_key(command)
