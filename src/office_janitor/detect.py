@@ -745,7 +745,8 @@ def detect_msi_installations(
 ) -> list[DetectedInstallation]:
     """!
     @brief Inspect the registry and return metadata for MSI-based Office installs.
-    @param skip_slow_probes If True, skip WMI/PowerShell probes that can take 60-120+ seconds.
+    @param skip_slow_probes If True, skip the standalone WMI and PowerShell inventory.
+    With no precomputed fallback, also avoid per-key PowerShell processes.
     @param precomputed_fallbacks Pre-collected WMI/PS probe results (avoids re-running probes).
     """
 
@@ -772,13 +773,17 @@ def detect_msi_installations(
             _merge_fallback_metadata(fallback_sources, wmi_future.result())
             _merge_fallback_metadata(fallback_sources, ps_future.result())
 
+    # Native read_values already visits both WOW64 views. In fast mode, an
+    # empty key must not launch a new PowerShell process for every known SKU.
+    native_only = skip_slow_probes and precomputed_fallbacks is None
+    read_values = _safe_read_values if native_only else _read_values_with_fallback
     for product_code, metadata in constants.MSI_PRODUCT_MAP.items():
         registry_roots: Iterable[tuple[int, str]] = metadata.get(
             "registry_roots", constants.MSI_UNINSTALL_ROOTS
         )
         for hive, base_key in registry_roots:
             key_path = f"{base_key}\\{product_code}"
-            values = _read_values_with_fallback(hive, key_path)
+            values = read_values(hive, key_path)
             if not values:
                 continue
 

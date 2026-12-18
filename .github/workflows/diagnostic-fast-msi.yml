@@ -1,0 +1,20 @@
+name: Fast MSI inventory diagnostic
+on:
+  push:
+    branches: [diagnostics/fast-msi-inventory]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9', '3.11']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install pytest
+      - run: python -m pytest -v tests/test_detect.py::test_fast_msi_inventory_never_launches_fallback_for_empty_keys
