@@ -1,7 +1,7 @@
 name: Office Janitor packaged startup comparison
 on:
   push:
-    branches: [diagnostics/janitor-packaged-startup]
+    branches: [diagnostics/janitor-fast-cli]
 permissions:
   contents: read
 jobs:

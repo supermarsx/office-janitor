@@ -108,6 +108,19 @@ if os.path.isdir(_SRC_PATH) and _SRC_PATH not in sys.path:
     sys.path.insert(0, _SRC_PATH)
 _log_ok()
 
+# Only literal top-level help/version requests can use the lightweight parser.
+# Keep the original initialization for imports, debugging and elevated flows.
+if (
+    __name__ == "__main__"
+    and _QUIET_INIT
+    and "OFFICE_JANITOR_ELEVATED" not in os.environ
+    and sys.argv[1:] in (["--help"], ["-h"], ["--version"])
+):
+    from office_janitor import cli_help, version
+
+    cli_help.build_arg_parser(version_info=version.build_info()).parse_args()
+    raise SystemExit(0)
+
 # Ensure the package is collected by PyInstaller
 _log_init("Importing office_janitor package...", newline=False)
 try:
