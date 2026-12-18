@@ -1357,7 +1357,8 @@ def test_prepare_offscrub(monkeypatch):
     interface._prepare_offscrub()
 
     assert "OffScrub" in interface.progress_message
-    assert any("OffScrub" in line for line in interface.status_lines)
+    assert interface.active_tab == "offscrub_select"
+    assert any("Enter/F10 previews the selected targets" in line for line in interface.status_lines)
 
 
 def test_prepare_licensing(monkeypatch):
@@ -1368,8 +1369,8 @@ def test_prepare_licensing(monkeypatch):
 
     interface._prepare_licensing()
 
-    assert "Licensing" in interface.progress_message
-    assert any("Licensing" in line or "license" in line.lower() for line in interface.status_lines)
+    assert interface.progress_message == "Activation reset preview is available in the CLI"
+    assert "office-janitor license --reset-local-activation LICENSE_ID" in interface.status_lines
 
 
 def test_new_modes_have_navigation(monkeypatch):
