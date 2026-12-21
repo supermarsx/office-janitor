@@ -1732,3 +1732,34 @@ def test_slow_scrub_progress_renders_before_executor_returns(monkeypatch, capsys
         interface.run()
         assert screens[-1][0] == final
         assert "Intermediate mock progress" not in capsys.readouterr().out
+
+
+def test_f10_on_logs_never_invokes_generic_run_in_either_focus(monkeypatch):
+    state, _ = _make_app_state()
+    interface = tui.OfficeJanitorTUI(state)
+    interface.current_mode = "diagnose"
+    interface.navigation = [tui.NavigationItem("logs", "Logs")]
+    interface.active_tab = "logs"
+
+    def unexpected_run():
+        raise AssertionError("F10 on Logs attempted generic cleanup")
+
+    monkeypatch.setattr(interface, "_handle_run", unexpected_run)
+    for focus in ("nav", "content"):
+        interface.focus_area = focus
+        interface._handle_key("f10")
+
+
+def test_explicit_run_panels_keep_f10_in_both_focus_areas(monkeypatch):
+    state, _ = _make_app_state()
+    interface = tui.OfficeJanitorTUI(state)
+    interface.current_mode = "remove"
+    runs = []
+    monkeypatch.setattr(interface, "_handle_run", lambda: runs.append(True))
+    for name in ("run", "run_remove"):
+        interface.navigation = [tui.NavigationItem(name, "Run")]
+        interface.active_tab = name
+        for focus in ("nav", "content"):
+            interface.focus_area = focus
+            interface._handle_key("f10")
+    assert runs == [True] * 4

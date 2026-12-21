@@ -661,7 +661,7 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
                     "license_remove",
                 }:
                     self._activate_nav()
-                elif self.current_mode != "repair":
+                elif nav_name in {"run", "run_remove"}:
                     self._handle_run()
                 return
 
@@ -718,7 +718,7 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
                 self._handle_licensing_cleanup()
             elif self.active_tab == "license_status":
                 self._handle_license_status()
-            elif self.current_mode != "repair":
+            elif self.active_tab in {"run", "run_remove"}:
                 self._handle_run()
             return
         if command == "f1":
