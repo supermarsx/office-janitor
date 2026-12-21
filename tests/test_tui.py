@@ -8,6 +8,8 @@ from collections import deque
 from io import StringIO
 from types import SimpleNamespace
 
+import pytest
+
 from src.office_janitor import tui, tui_actions, tui_helpers
 
 
@@ -1690,48 +1692,52 @@ def test_legacy_license_hotkeys_offer_only_targeted_preview(monkeypatch):
     assert calls["run"] == 0
 
 
-def test_slow_scrub_progress_renders_before_executor_returns(monkeypatch, capsys):
+@pytest.mark.parametrize(
+    ("result", "final"),
+    [
+        ("complete", "Auto Scrub complete"),
+        ("fail", "Auto Scrub execution failed"),
+        ("cancelled", "Auto Scrub cancelled"),
+    ],
+)
+def test_slow_scrub_progress_renders_before_executor_returns(monkeypatch, capsys, result, final):
     import time
 
     from src.office_janitor import main_progress
 
     monkeypatch.setattr(tui, "_supports_ansi", lambda stream=None: True)
-    for result, final in (
-        ("complete", "Auto Scrub complete"),
-        ("fail", "Auto Scrub execution failed"),
-        ("cancelled", "Auto Scrub cancelled"),
-    ):
-        state, _ = _make_app_state()
-        screens = []
+    state, _ = _make_app_state()
+    screens = []
 
-        def executor(plan, overrides):
-            assert overrides["confirmed"] is True
-            main_progress.progress("Starting mocked step")
-            time.sleep(1.02)  # Existing renderer repaints at most once per second.
-            main_progress.progress("Intermediate mock progress")
-            assert any("Intermediate mock progress" in status for _, status in screens)
-            if result == "fail":
-                raise RuntimeError("mock failure")
-            return result == "complete"
+    def executor(plan, overrides):
+        assert overrides["confirmed"] is True
+        main_progress.progress("Starting mocked step")
+        time.sleep(1.02)  # Existing renderer repaints at most once per second.
+        main_progress.progress("Intermediate mock progress")
+        assert any("Intermediate mock progress" in status for _, status in screens)
+        if result == "fail":
+            raise RuntimeError("mock failure")
+        return result == "complete"
 
-        state["executor"] = executor
-        interface = tui.OfficeJanitorTUI(state)
-        interface.ansi_supported = True
-        monkeypatch.setattr(
-            interface, "_render",
-            lambda: screens.append((interface.progress_message, " ".join(interface.status_lines))),
-        )
-        monkeypatch.setattr(interface, "_read_command", lambda: "run-test-execution")
+    state["executor"] = executor
+    interface = tui.OfficeJanitorTUI(state)
+    interface.ansi_supported = True
+    monkeypatch.setattr(
+        interface,
+        "_render",
+        lambda: screens.append((interface.progress_message, " ".join(interface.status_lines))),
+    )
+    monkeypatch.setattr(interface, "_read_command", lambda: "run-test-execution")
 
-        def handle_key(command):
-            assert command == "run-test-execution"
-            interface._handle_auto_all()
-            interface._running = False
+    def handle_key(command):
+        assert command == "run-test-execution"
+        interface._handle_auto_all()
+        interface._running = False
 
-        monkeypatch.setattr(interface, "_handle_key", handle_key)
-        interface.run()
-        assert screens[-1][0] == final
-        assert "Intermediate mock progress" not in capsys.readouterr().out
+    monkeypatch.setattr(interface, "_handle_key", handle_key)
+    interface.run()
+    assert screens[-1][0] == final
+    assert "Intermediate mock progress" not in capsys.readouterr().out
 
 
 def test_f10_on_logs_never_invokes_generic_run_in_either_focus(monkeypatch):

@@ -678,7 +678,9 @@ class TUIActionsMixin:
 
         for key, description in selected:
             self._append_status(f"[PREVIEW] {description} ({selectors[key]})")
-        self._append_status("No inventory scan or removal was run. See office-janitor offscrub --help.")
+        self._append_status(
+            "No inventory scan or removal was run. See office-janitor offscrub --help."
+        )
         self.progress_message = "OffScrub target preview complete"
 
     def _handle_licensing_cleanup(self) -> None:
@@ -686,7 +688,9 @@ class TUIActionsMixin:
         self.progress_message = "Activation reset preview is available in the CLI"
         self._append_status("Legacy broad licensing cleanup is unavailable here. No changes made.")
         self._append_status("office-janitor license --reset-local-activation LICENSE_ID")
-        self._append_status("This previews one current-user work/school license without resetting it.")
+        self._append_status(
+            "This previews one current-user work/school license without resetting it."
+        )
 
     def _handle_license_status(self) -> None:
         """Display licensing status information."""

@@ -231,7 +231,9 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
             NavigationItem(
                 "license_install", "Install Product Key", action=self._prepare_license_install
             ),
-            NavigationItem("license_remove", "Activation Preview Help", action=self._prepare_licensing),
+            NavigationItem(
+                "license_remove", "Activation Preview Help", action=self._prepare_licensing
+            ),
             NavigationItem(
                 "license_activate", "Activate Office", action=self._handle_license_activate
             ),

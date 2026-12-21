@@ -1,4 +1,5 @@
 """Regression tests for routing CLI progress to the TUI display."""
+
 from __future__ import annotations
 
 import pytest
@@ -9,7 +10,8 @@ from src.office_janitor import main_progress, progress_sink
 @pytest.mark.parametrize("outcome", ["OK", "FAILED", "SKIP"])
 def test_scoped_progress_matches_cli_status_and_restores_stdout(capsys, outcome):
     stage = "Mocked Office cleanup"
-    report = getattr(main_progress, f"progress_{dict(OK='ok', FAILED='fail', SKIP='skip')[outcome]}")
+    status_name = {"OK": "ok", "FAILED": "fail", "SKIP": "skip"}[outcome]
+    report = getattr(main_progress, f"progress_{status_name}")
 
     main_progress.progress(stage, newline=False)
     report("synthetic result")
