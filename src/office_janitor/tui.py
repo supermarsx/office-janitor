@@ -148,7 +148,7 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
             ("remove", "Remove Office", "Uninstall Office and clean up residual artifacts"),
             ("diagnose", "Diagnose", "Detect and report Office installations without changes"),
             ("odt", "ODT Builder", "Create custom Office Deployment Tool configurations"),
-            ("offscrub", "OffScrub", "Run legacy Microsoft OffScrub removal scripts"),
+            ("offscrub", "OffScrub", "Preview legacy Microsoft OffScrub targets"),
             ("c2r", "C2R Passthrough", "Direct Click-to-Run OfficeC2RClient commands"),
             ("license", "Licensing", "Manage Office product keys and license activation"),
             ("config", "Config Generator", "Generate configuration files and deployment scripts"),
@@ -180,9 +180,9 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
             NavigationItem("auto", "Auto Remove All", action=self._handle_auto_all),
             NavigationItem("targeted", "Targeted Remove", action=self._prepare_targeted),
             NavigationItem("scrub_level", "Scrub Level", action=self._prepare_scrub_level),
-            NavigationItem("c2r_remove", "C2R Uninstall", action=self._prepare_c2r_remove),
-            NavigationItem("offscrub", "OffScrub Scripts", action=self._prepare_offscrub),
-            NavigationItem("licensing", "Licensing Cleanup", action=self._prepare_licensing),
+            NavigationItem("c2r_remove", "C2R Uninstall Preview", action=self._prepare_c2r_remove),
+            NavigationItem("offscrub", "OffScrub Targets", action=self._prepare_offscrub),
+            NavigationItem("licensing", "Activation Preview Help", action=self._prepare_licensing),
             NavigationItem("cleanup", "Cleanup Only", action=self._handle_cleanup_only),
             NavigationItem("settings", "Scrub Settings", action=None),
             NavigationItem("run_remove", "▶ Run Removal", action=self._handle_run),
@@ -212,13 +212,13 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
         self._offscrub_nav = [
             NavigationItem("detect", "Detect Inventory", action=self._handle_detect),
             NavigationItem("offscrub_select", "Select Scripts", action=self._prepare_offscrub),
-            NavigationItem("offscrub_run", "▶ Run OffScrub", action=self._handle_offscrub_run),
+            NavigationItem("offscrub_run", "▶ Preview OffScrub", action=self._handle_offscrub_run),
             NavigationItem("logs", "View Logs", action=self._handle_logs),
             NavigationItem("back", "← Back to Modes", action=self._return_to_mode_selection),
         ]
         self._c2r_nav = [
             NavigationItem("detect", "Detect Inventory", action=self._handle_detect),
-            NavigationItem("c2r_remove", "Uninstall Product", action=self._prepare_c2r_remove),
+            NavigationItem("c2r_remove", "Uninstall Preview", action=self._prepare_c2r_remove),
             NavigationItem("c2r_repair", "Repair Product", action=self._prepare_c2r_repair),
             NavigationItem("c2r_update", "Force Update", action=self._handle_c2r_update),
             NavigationItem("c2r_channel", "Change Channel", action=self._prepare_c2r_channel),
@@ -231,7 +231,7 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
             NavigationItem(
                 "license_install", "Install Product Key", action=self._prepare_license_install
             ),
-            NavigationItem("license_remove", "Remove Licenses", action=self._prepare_licensing),
+            NavigationItem("license_remove", "Activation Preview Help", action=self._prepare_licensing),
             NavigationItem(
                 "license_activate", "Activate Office", action=self._handle_license_activate
             ),
@@ -340,6 +340,7 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
             "full-removal": ("Complete Office Removal", False),
         }
         # Currently selected ODT preset
+        self.selected_repair_type = ""
         self.selected_odt_preset: str | None = None
         # Locale selection for ODT install (code -> (display_name, selected))
         self.odt_locales: dict[str, tuple[str, bool]] = {
@@ -644,7 +645,24 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
                 self._activate_nav()
                 return
             if command == "f10":
-                self._handle_run()
+                nav_name = self.navigation[self.nav_index].name
+                if nav_name == "c2r_remove":
+                    self._activate_nav()
+                    self._handle_c2r_remove()
+                elif nav_name in {
+                    "repair_quick",
+                    "repair_full",
+                    "odt_repair",
+                    "run_repair",
+                    "offscrub",
+                    "offscrub_select",
+                    "offscrub_run",
+                    "licensing",
+                    "license_remove",
+                }:
+                    self._activate_nav()
+                elif self.current_mode != "repair":
+                    self._handle_run()
                 return
 
         self._handle_content_key(command)
@@ -676,7 +694,9 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
             pane.cursor = max(0, pane.cursor - jump)
             return
         if command == "f10":
-            if self.active_tab == "targeted":
+            if self.active_tab in {"repair_quick", "repair_full", "run_repair"}:
+                self._handle_repair_run()
+            elif self.active_tab == "targeted":
                 self._handle_targeted(execute=True)
             elif self.active_tab == "auto":
                 self._handle_auto_all()
@@ -692,20 +712,22 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
                 self._handle_c2r_remove()
             elif self.active_tab == "c2r_channel":
                 self._handle_c2r_channel_change()
-            elif self.active_tab == "offscrub":
+            elif self.active_tab in {"offscrub", "offscrub_select", "offscrub_run"}:
                 self._handle_offscrub()
-            elif self.active_tab == "licensing":
+            elif self.active_tab in {"licensing", "license_remove"}:
                 self._handle_licensing_cleanup()
             elif self.active_tab == "license_status":
                 self._handle_license_status()
-            else:
+            elif self.current_mode != "repair":
                 self._handle_run()
             return
         if command == "f1":
             self._show_help()
             return
         if command == "enter":
-            if self.active_tab == "plan":
+            if self.active_tab in {"repair_quick", "repair_full", "run_repair"}:
+                self._handle_repair_run()
+            elif self.active_tab == "plan":
                 self._handle_plan()
             elif self.active_tab == "run":
                 self._handle_run()
@@ -727,9 +749,9 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
                 self._handle_odt_repair(execute=True)
             elif self.active_tab == "c2r_remove":
                 self._handle_c2r_remove()
-            elif self.active_tab == "offscrub":
+            elif self.active_tab in {"offscrub", "offscrub_select", "offscrub_run"}:
                 self._handle_offscrub()
-            elif self.active_tab == "licensing":
+            elif self.active_tab in {"licensing", "license_remove"}:
                 self._handle_licensing_cleanup()
             elif self.active_tab == "license_status":
                 self._handle_license_status()

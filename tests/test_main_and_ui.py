@@ -392,7 +392,10 @@ def test_ui_header_displays_build_info(capsys) -> None:
     assert info["build"] in output
 
 
-def test_main_target_mode_passes_all_options(monkeypatch, tmp_path) -> None:
+@pytest.mark.parametrize(("failed_steps", "expected_exit"), [(0, 0), (2, 1)])
+def test_main_target_mode_passes_all_options(
+    monkeypatch, tmp_path, failed_steps: int, expected_exit: int
+) -> None:
     """!
     @brief ``--target`` should propagate all ancillary options into the plan.
     """
@@ -428,6 +431,7 @@ def test_main_target_mode_passes_all_options(monkeypatch, tmp_path) -> None:
 
     def fake_execute(plan, dry_run=False, **kw):  # type: ignore[no-untyped-def]
         scrub_calls.append(bool(dry_run))
+        return failed_steps
 
     monkeypatch.setattr(main.scrub, "execute_plan", fake_execute)
 
@@ -462,7 +466,7 @@ def test_main_target_mode_passes_all_options(monkeypatch, tmp_path) -> None:
         ]
     )
 
-    assert exit_code == 0
+    assert exit_code == expected_exit
     assert scrub_calls == [False]
     assert captured_options["mode"] == "target:2016"
     assert captured_options["target"] == "2016"

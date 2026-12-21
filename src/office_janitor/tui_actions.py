@@ -18,7 +18,6 @@ from .tui_helpers import (
     format_inventory,
     format_plan,
     read_input_line,
-    spinner,
     summarize_inventory,
 )
 
@@ -85,6 +84,7 @@ class TUIActionsMixin:
     c2r_channels: dict[str, tuple[str, bool]]
     scrub_levels: dict[str, tuple[str, bool]]
     offscrub_scripts: dict[str, tuple[str, bool]]
+    selected_repair_type: str
     selected_odt_preset: str | None
     selected_c2r_channel: str | None
     selected_scrub_level: str
@@ -301,20 +301,16 @@ class TUIActionsMixin:
         self._notify("execution.start", f"Executing {label} run.")
         self._render()
 
-        # Start persistent spinner for the execution
-        spinner_module.start_spinner_thread()
-        spinner_module.set_task(f"Executing: {label}")
+        from .progress_sink import route_to
 
         try:
-            execution_result = self.executor(plan_data, payload)
+            with route_to(self._append_status_live):
+                execution_result = self.executor(plan_data, payload)
         except Exception as exc:  # pragma: no cover - defensive logging
             message = f"Execution failed: {exc}"
             self._notify("execution.error", message, level="error")
             self.progress_message = f"{label.title()} execution failed"
             return
-        finally:
-            # Clear spinner when operation completes
-            spinner_module.clear_task()
 
         if execution_result is False:
             message = f"{label.title()} run cancelled."
@@ -412,8 +408,10 @@ class TUIActionsMixin:
         )
         self._render()
         try:
-            spinner(0.2, "Preparing")
-            execution_result = self.executor(self.last_plan, overrides)
+            from .progress_sink import route_to
+
+            with route_to(self._append_status_live):
+                execution_result = self.executor(self.last_plan, overrides)
         except Exception as exc:  # pragma: no cover - defensive logging
             message = f"Execution failed: {exc}"
             self._notify("execution.error", message, level="error")
@@ -499,12 +497,14 @@ class TUIActionsMixin:
 
     def _prepare_repair_quick(self) -> None:
         """Prepare quick repair action."""
+        self.selected_repair_type = "quick"
         self.progress_message = "Quick Repair (offline)"
         self._append_status("Quick Repair: Fixes common issues without internet.")
         self._append_status("Runs built-in Office repair. Press Enter/F10 to execute.")
 
     def _prepare_repair_full(self) -> None:
         """Prepare full online repair action."""
+        self.selected_repair_type = "full"
         self.progress_message = "Full Online Repair"
         self._append_status("Online Repair: Downloads fresh files from Microsoft.")
         self._append_status("Requires internet. Press Enter/F10 to execute.")
@@ -519,31 +519,46 @@ class TUIActionsMixin:
         if "dry_run" in self.settings_overrides:
             dry_run = self.settings_overrides["dry_run"]
 
-        # Check if a repair preset is selected, otherwise use quick repair
-        preset = self._get_selected_odt_repair_preset()
-        if preset:
+        # An explicitly selected native mode must not be overridden by a stale ODT preset.
+        if self.active_tab == "odt_repair" or (
+            not self.selected_repair_type and self._get_selected_odt_repair_preset()
+        ):
             self._handle_odt_repair(execute=True)
             return
 
-        # Default to quick repair if no ODT preset selected
-        self.progress_message = "Running Quick Repair..."
-        self._notify("repair.start", "Starting quick repair", dry_run=dry_run)
+        full = self.selected_repair_type == "full"
+        label = "Full Online Repair" if full else "Quick Repair"
+        repair_action = repair.full_repair if full else repair.quick_repair
+        if not dry_run:
+            warning = (
+                " This may reinstall excluded apps and close Office applications."
+                if full
+                else " This may close Office applications."
+            )
+            prompt = f"Run {label} now?{warning} [y/N]: "
+            answer = self._prompt_confirmation_input(label, prompt)
+            if answer.strip().lower() not in {"y", "yes"}:
+                self.progress_message = f"{label} cancelled"
+                self._notify("execution.cancelled", self.progress_message, level="warning")
+                return
+
+        self.progress_message = f"Running {label}..."
+        self._notify("repair.start", f"Starting {label}", dry_run=dry_run)
         self._render()
 
-        # Start persistent spinner
         spinner_module.start_spinner_thread()
-        spinner_module.set_task("Quick Repair")
+        spinner_module.set_task(label)
 
         try:
-            result = repair.quick_repair(dry_run=dry_run, log_callback=self._append_status_live)
+            result = repair_action(dry_run=dry_run, log_callback=self._append_status_live)
             if result.success:
-                self._notify("repair.complete", "Quick repair completed successfully")
-                self._append_status("✓ Quick repair complete")
+                self._notify("repair.complete", f"{label} completed successfully")
+                self._append_status(f"✓ {label} complete")
                 self.progress_message = "Repair complete"
             else:
                 error_msg = result.error_message or f"Exit code {result.return_code}"
-                self._notify("repair.error", f"Quick repair failed: {error_msg}", level="error")
-                self._append_status(f"✗ Quick repair failed: {error_msg}")
+                self._notify("repair.error", f"{label} failed: {error_msg}", level="error")
+                self._append_status(f"✗ {label} failed: {error_msg}")
                 self.progress_message = "Repair failed"
         except Exception as exc:
             self._notify("repair.error", f"Repair error: {exc}", level="error")
@@ -557,27 +572,23 @@ class TUIActionsMixin:
     # -----------------------------------------------------------------------
 
     def _prepare_c2r_remove(self) -> None:
-        """Prepare Click-to-Run uninstall action."""
-        self.progress_message = "C2R Uninstall"
-        self._append_status("C2R Uninstall: Remove Click-to-Run Office installations.")
-        self._append_status("Uses native OfficeClickToRun.exe for clean removal.")
-        self._append_status("Press Enter/F10 to detect and remove C2R installations.")
+        """Prepare a read-only Click-to-Run uninstall preview."""
+        self.progress_message = "C2R Uninstall Preview"
+        self._append_status("Press Enter/F10 to list detected C2R removal candidates.")
+        self._append_status("This preview does not uninstall Office.")
 
     def _prepare_offscrub(self) -> None:
         """Prepare OffScrub scripts action."""
         self.progress_message = "Select OffScrub Scripts"
-        self._append_status("OffScrub: Choose legacy Microsoft removal scripts.")
+        self._append_status("Space toggles a target; Enter/F10 previews the selected targets.")
         self.active_tab = "offscrub_select"
         pane = self.panes.get("offscrub_select")
         if pane:
             pane.cursor = 0
 
     def _prepare_licensing(self) -> None:
-        """Prepare licensing cleanup action."""
-        self.progress_message = "Licensing Cleanup"
-        self._append_status("Licensing: Remove Office product keys and activation.")
-        self._append_status("Cleans SPP tokens, OSPP entries, and registry keys.")
-        self._append_status("Press Enter/F10 to clean licensing artifacts.")
+        """Show targeted activation preview guidance."""
+        self._handle_licensing_cleanup()
 
     def _prepare_license_install(self) -> None:
         """Prepare license key installation."""
@@ -608,144 +619,74 @@ class TUIActionsMixin:
         self._append_status(f"{desc} {new_state} — {selected_count} total")
 
     def _handle_c2r_remove(self) -> None:
-        """Execute C2R uninstall action."""
-        from . import c2r_uninstall, detect
-
-        args = self.app_state.get("args")
-        dry_run = bool(getattr(args, "dry_run", False))
-        if "dry_run" in self.settings_overrides:
-            dry_run = self.settings_overrides["dry_run"]
+        """Show Click-to-Run removal candidates without modifying Office."""
+        from . import detect
 
         self.progress_message = "Detecting C2R installations..."
-        self._notify("c2r_remove.start", "Starting C2R removal", dry_run=dry_run)
+        self._notify("c2r_remove.preview", "Scanning C2R removal candidates")
         self._render()
-
-        # Start persistent spinner
         spinner_module.start_spinner_thread()
         spinner_module.set_task("C2R Detection")
 
         try:
-            inventory = detect.gather_office_inventory()
-            c2r_items = inventory.get("c2r", [])
-
+            c2r_items = detect.detect_c2r_installations()
             if not c2r_items:
                 self._append_status("No C2R installations found.")
-                self.progress_message = "No C2R to remove"
+                self.progress_message = "No C2R installations"
                 return
 
             self._append_status(f"Found {len(c2r_items)} C2R installation(s)")
-
-            spinner_module.update_task("C2R Removal")
             for item in c2r_items:
-                config = c2r_uninstall.build_uninstall_config(item)
-                if dry_run:
-                    self._append_status(f"[DRY-RUN] Would uninstall: {item}")
-                else:
-                    c2r_uninstall.uninstall_products(config, dry_run=dry_run)
-                    self._append_status(f"✓ Uninstalled: {item}")
+                release_ids = ", ".join(item.release_ids)
+                release_suffix = f" ({release_ids})" if release_ids else ""
+                self._append_status(f"[PREVIEW] {item.product}{release_suffix}")
 
-            self._notify("c2r_remove.complete", "C2R removal completed")
-            self.progress_message = "C2R removal complete"
+            self._append_status(
+                "No changes made. For removal options, see office-janitor c2r --help."
+            )
+            self.progress_message = "C2R preview complete"
         except Exception as exc:
-            self._notify("c2r_remove.error", f"C2R removal error: {exc}", level="error")
-            self._append_status(f"✗ C2R removal error: {exc}")
-            self.progress_message = "C2R removal failed"
+            self._notify("c2r_remove.error", f"C2R preview error: {exc}", level="error")
+            self._append_status(f"✗ C2R preview error: {exc}")
+            self.progress_message = "C2R preview failed"
         finally:
             spinner_module.clear_task()
 
     def _handle_offscrub(self) -> None:
-        """Execute OffScrub scripts action."""
-        from . import detect, off_scrub_native
+        """Preview only the explicitly selected OffScrub script targets."""
+        selectors = {
+            "OffScrub03.vbs": "--version 03",
+            "OffScrub07.vbs": "--version 07",
+            "OffScrub10.vbs": "--version 10",
+            "OffScrub_O15msi.vbs": "--version 13",
+            "OffScrub_O16msi.vbs": "--version 16",
+            "OffScrubC2R.vbs": "--c2r",
+        }
+        selected = [
+            (key, description)
+            for key, (description, checked) in self.offscrub_scripts.items()
+            if checked
+        ]
+        if not selected:
+            self._append_status("Select an OffScrub target first. No changes made.")
+            self.progress_message = "OffScrub selection required"
+            return
+        if any(key not in selectors for key, _ in selected):
+            self._append_status("Unknown OffScrub target. No changes made.")
+            self.progress_message = "OffScrub preview unavailable"
+            return
 
-        args = self.app_state.get("args")
-        dry_run = bool(getattr(args, "dry_run", False))
-        if "dry_run" in self.settings_overrides:
-            dry_run = self.settings_overrides["dry_run"]
-
-        self.progress_message = "Running OffScrub..."
-        self._notify("offscrub.start", "Starting OffScrub", dry_run=dry_run)
-        self._render()
-
-        # Start persistent spinner
-        spinner_module.start_spinner_thread()
-        spinner_module.set_task("OffScrub Detection")
-
-        try:
-            inventory = detect.gather_office_inventory()
-
-            msi_items = inventory.get("msi", [])
-            c2r_items = inventory.get("c2r", [])
-
-            if not msi_items and not c2r_items:
-                self._append_status("No Office installations found for OffScrub.")
-                self.progress_message = "No Office to scrub"
-                return
-
-            # Run OffScrub for MSI installations
-            if msi_items:
-                self._append_status(f"Found {len(msi_items)} MSI installation(s)")
-                if dry_run:
-                    self._append_status("[DRY-RUN] Would run OffScrub for MSI")
-                else:
-                    off_scrub_native.run_msi_offscrub(targets="ALL", dry_run=dry_run, force=True)
-                    self._append_status("✓ OffScrub MSI completed")
-
-            # Run OffScrub for C2R installations
-            if c2r_items:
-                self._append_status(f"Found {len(c2r_items)} C2R installation(s)")
-                if dry_run:
-                    self._append_status("[DRY-RUN] Would run OffScrub for C2R")
-                else:
-                    off_scrub_native.run_c2r_offscrub(
-                        release_ids=["ALL"], dry_run=dry_run, force=True
-                    )
-                    self._append_status("✓ OffScrub C2R completed")
-
-            self._notify("offscrub.complete", "OffScrub completed")
-            self.progress_message = "OffScrub complete"
-        except Exception as exc:
-            self._notify("offscrub.error", f"OffScrub error: {exc}", level="error")
-            self._append_status(f"✗ OffScrub error: {exc}")
-            self.progress_message = "OffScrub failed"
-        finally:
-            spinner_module.clear_task()
+        for key, description in selected:
+            self._append_status(f"[PREVIEW] {description} ({selectors[key]})")
+        self._append_status("No inventory scan or removal was run. See office-janitor offscrub --help.")
+        self.progress_message = "OffScrub target preview complete"
 
     def _handle_licensing_cleanup(self) -> None:
-        """Execute licensing cleanup action."""
-        from . import licensing
-
-        args = self.app_state.get("args")
-        dry_run = bool(getattr(args, "dry_run", False))
-        if "dry_run" in self.settings_overrides:
-            dry_run = self.settings_overrides["dry_run"]
-
-        self.progress_message = "Cleaning licensing..."
-        self._notify("licensing.start", "Starting licensing cleanup", dry_run=dry_run)
-        self._render()
-
-        # Start persistent spinner
-        spinner_module.start_spinner_thread()
-        spinner_module.set_task("Licensing Cleanup")
-
-        try:
-            if dry_run:
-                self._append_status("[DRY-RUN] Would clean Office licenses")
-                self._append_status("[DRY-RUN] Would remove SPP tokens")
-                self._append_status("[DRY-RUN] Would clear OSPP cache")
-            else:
-                licensing.cleanup_licenses({"clean_all_licenses": True, "dry_run": False})
-                self._append_status("✓ Office licenses removed")
-                self._append_status("✓ SPP tokens cleaned")
-                self._append_status("✓ OSPP cache cleared")
-
-            self._notify("licensing.complete", "Licensing cleanup completed")
-            self.progress_message = "Licensing cleanup complete"
-        except Exception as exc:
-            self._notify("licensing.error", f"Licensing cleanup error: {exc}", level="error")
-            self._append_status(f"✗ Licensing cleanup error: {exc}")
-            self.progress_message = "Licensing cleanup failed"
-        finally:
-            spinner_module.clear_task()
+        """Do not clear machine-wide licensing from the TUI."""
+        self.progress_message = "Activation reset preview is available in the CLI"
+        self._append_status("Legacy broad licensing cleanup is unavailable here. No changes made.")
+        self._append_status("office-janitor license --reset-local-activation LICENSE_ID")
+        self._append_status("This previews one current-user work/school license without resetting it.")
 
     def _handle_license_status(self) -> None:
         """Display licensing status information."""
@@ -807,9 +748,7 @@ class TUIActionsMixin:
         self._notify("odt.export", "ODT export requested")
 
     def _handle_offscrub_run(self) -> None:
-        """Run the selected OffScrub scripts."""
-        self.progress_message = "Running OffScrub scripts..."
-        self._notify("offscrub.run", "OffScrub execution requested")
+        """Preview the selected OffScrub script targets."""
         self._handle_offscrub()
 
     def _prepare_c2r_repair(self) -> None:
@@ -1086,6 +1025,7 @@ class TUIActionsMixin:
         for key in self.odt_repair_presets:
             desc, _ = self.odt_repair_presets[key]
             self.odt_repair_presets[key] = (desc, key == selected_key)
+        self.selected_repair_type = ""
         self.selected_odt_preset = selected_key
         desc, _ = self.odt_repair_presets[selected_key]
         self._append_status(f"Selected: {desc}")

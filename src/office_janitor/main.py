@@ -547,7 +547,12 @@ def _main_impl(argv: Iterable[str] | None = None) -> int:
     progress("=" * 60)
     fatal_error: str | None = None
     try:
-        scrub.execute_plan(generated_plan, dry_run=scrub_dry_run, start_time=_MAIN_START_TIME)
+        failed_steps = scrub.execute_plan(
+            generated_plan, dry_run=scrub_dry_run, start_time=_MAIN_START_TIME
+        )
+        if failed_steps:
+            fatal_error = f"{failed_steps} Office cleanup step(s) failed; see logs."
+            human_log.error(fatal_error)
     except KeyboardInterrupt:
         progress("Execution interrupted by user", indent=1, newline=False)
         progress_skip("cancelled")

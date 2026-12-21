@@ -317,7 +317,9 @@ def build_app_state(
 
         enforce_runtime_guards(guard_options, dry_run=dry_run)
         main_start = start_time if start_time is not None else get_main_start_time()
-        scrub.execute_plan(plan_data, dry_run=dry_run, start_time=main_start)
+        failed_steps = scrub.execute_plan(plan_data, dry_run=dry_run, start_time=main_start)
+        if failed_steps:
+            raise RuntimeError(f"{failed_steps} Office cleanup step(s) failed; see logs.")
         return True
 
     app_state: AppState = {

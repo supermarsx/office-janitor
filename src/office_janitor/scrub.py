@@ -36,6 +36,7 @@ from . import (
 )
 from . import (
     plan as plan_module,
+    progress_sink,
 )
 
 # Re-export from scrub_cleanup for backward compatibility
@@ -103,6 +104,8 @@ def _scrub_progress(
     elapsed = _get_scrub_elapsed_secs()
     timestamp = f"[{elapsed:8.2f}s] " if elapsed > 0 else ""
 
+    if progress_sink.emit(f"{timestamp}{prefix}{message}"):
+        return
     spinner.pause_for_output()
     try:
         if newline:
@@ -118,6 +121,8 @@ def _scrub_ok(message: str = "") -> None:
     @brief Emit an OK status for inline progress messages.
     """
     suffix = f" {message}" if message else ""
+    if progress_sink.emit(f"[OK]{suffix}"):
+        return
     spinner.pause_for_output()
     try:
         print(f"[  \033[32mOK\033[0m  ]{suffix}")
@@ -130,6 +135,8 @@ def _scrub_fail(message: str = "") -> None:
     @brief Emit a FAILED status for inline progress messages.
     """
     suffix = f" {message}" if message else ""
+    if progress_sink.emit(f"[FAILED]{suffix}"):
+        return
     spinner.pause_for_output()
     try:
         print(f"[\033[31mFAILED\033[0m]{suffix}")
@@ -162,7 +169,7 @@ def execute_plan(
     dry_run: bool = False,
     max_passes: int | None = None,
     start_time: float | None = None,
-) -> None:
+) -> int:
     """!
     @brief Run each plan step while respecting dry-run safety requirements.
     @details The executor runs uninstall steps per pass, re-probes detection, and
@@ -170,6 +177,7 @@ def execute_plan(
     number of passes has been reached. Cleanup steps are executed once using the
     final plan, ensuring filesystem and licensing tasks do not repeat across
     passes.
+    @returns Number of steps that failed.
     @param start_time Optional startup timestamp for continuous timing across modules.
     """
     global _SCRUB_START_TIME
@@ -177,8 +185,9 @@ def execute_plan(
     _SCRUB_START_TIME = start_time if start_time is not None else time.perf_counter()
 
     # Start the spinner thread for persistent status display
-    spinner.start_spinner_thread()
-    spinner.set_task("Initializing scrub engine")
+    if not progress_sink.has_sink():
+        spinner.start_spinner_thread()
+        spinner.set_task("Initializing scrub engine")
 
     _scrub_progress("=" * 50)
     _scrub_progress("Scrub Execution Engine Starting")
@@ -191,7 +200,7 @@ def execute_plan(
     if not steps:
         _scrub_progress("No plan steps supplied; nothing to execute.")
         human_logger.info("No plan steps supplied; nothing to execute.")
-        return
+        return 0
 
     _scrub_progress(f"Loaded {len(steps)} plan steps")
 
@@ -492,6 +501,7 @@ def execute_plan(
             "passes": passes_run,
         },
     )
+    return total_failures
 
 
 # ---------------------------------------------------------------------------

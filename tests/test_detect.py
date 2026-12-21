@@ -880,3 +880,30 @@ class TestSpinnerModule:
         # Process was already done, so killed count is 0
         assert killed == 0
         assert len(spinner._active_processes) == 0
+
+
+def test_fast_msi_inventory_never_launches_fallback_for_empty_keys(monkeypatch):
+    """Fast mode uses the native registry result, including missing keys."""
+    product_code = "{90160000-0011-0000-0000-0000000FF1CE}"
+    root, key = constants.MSI_UNINSTALL_ROOTS[0]
+    values = {"DisplayName": "Office fixture", "DisplayVersion": "16.0.0.123"}
+    calls = []
+
+    def read_values(hive, path):
+        calls.append((hive, path))
+        return values if (hive, path) == (root, f"{key}\\{product_code}") else {}
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Fast MSI inventory must not launch a fallback subprocess")
+
+    monkeypatch.setattr(detect.registry_tools, "read_values", read_values)
+    monkeypatch.setattr(detect, "_powershell_read_values", unexpected)
+    monkeypatch.setattr(detect, "_probe_msi_wmi", unexpected)
+    monkeypatch.setattr(detect, "_probe_msi_powershell", unexpected)
+
+    inventory = detect.detect_msi_installations(skip_slow_probes=True)
+
+    assert len(calls) > 1
+    assert [(entry.product_code, entry.version) for entry in inventory] == [
+        (product_code, "16.0.0.123")
+    ]

@@ -13,7 +13,7 @@ import threading
 import time
 from typing import TYPE_CHECKING
 
-from . import spinner
+from . import progress_sink, spinner
 
 if TYPE_CHECKING:
     pass
@@ -77,6 +77,9 @@ def progress(
     timestamp = f"[{get_elapsed_secs():12.6f}]"
     text = f"{timestamp} {prefix}{message}"
 
+    if progress_sink.emit(text):
+        return
+
     with _PROGRESS_LOCK:
         # Clear incomplete line flag before printing
         spinner.clear_incomplete_line()
@@ -103,6 +106,8 @@ def progress_ok(detail: str | None = None) -> None:
     @param detail Optional detail to append after the status.
     """
     global _PENDING_LINE_OWNER
+    if progress_sink.emit("[OK]" + (f" ({detail})" if detail else "")):
+        return
     with _PROGRESS_LOCK:
         # Clear incomplete line flag before printing
         spinner.clear_incomplete_line()
@@ -132,6 +137,8 @@ def progress_fail(reason: str | None = None) -> None:
     @param reason Optional reason to append after the status.
     """
     global _PENDING_LINE_OWNER
+    if progress_sink.emit("[FAILED]" + (f" ({reason})" if reason else "")):
+        return
     with _PROGRESS_LOCK:
         # Clear incomplete line flag before printing
         spinner.clear_incomplete_line()
@@ -161,6 +168,8 @@ def progress_skip(reason: str | None = None) -> None:
     @param reason Optional reason to append after the status.
     """
     global _PENDING_LINE_OWNER
+    if progress_sink.emit("[SKIP]" + (f" ({reason})" if reason else "")):
+        return
     with _PROGRESS_LOCK:
         # Clear incomplete line flag before printing
         spinner.clear_incomplete_line()
