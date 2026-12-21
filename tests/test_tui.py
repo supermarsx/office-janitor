@@ -1769,3 +1769,41 @@ def test_explicit_run_panels_keep_f10_in_both_focus_areas(monkeypatch):
             interface.focus_area = focus
             interface._handle_key("f10")
     assert runs == [True] * 4
+
+
+def test_outlook_scan_uses_shared_read_only_report(monkeypatch):
+    from src.office_janitor import outlook_scan
+
+    state, calls = _make_app_state()
+    monkeypatch.setattr(
+        outlook_scan,
+        "scan_outlook",
+        lambda: {"status": "partial", "findings": ["Synthetic read-only finding"]},
+    )
+    interface = tui.OfficeJanitorTUI(state)
+    monkeypatch.setattr(interface, "_render", lambda: None)
+    interface.active_tab = "outlook_scan"
+
+    for key in ("enter", "f10"):
+        interface._handle_content_key(key)
+        assert interface.progress_message == "Outlook scan: partial"
+        assert "Synthetic read-only finding" in interface.status_lines
+    assert calls["run"] == 0
+
+
+def test_activation_preview_does_not_log_id_or_apply(monkeypatch):
+    from src.office_janitor import local_activation
+
+    state, calls = _make_app_state()
+    state["input"] = lambda _: "EWW_synthetic"
+
+    def unexpected_reset(*args, **kwargs):
+        raise AssertionError("reset called")
+
+    monkeypatch.setattr(local_activation, "reset_local_activation", unexpected_reset)
+    interface = tui.OfficeJanitorTUI(state)
+    interface.active_tab = "activation_preview"
+    interface._handle_content_key("enter")
+    assert interface.progress_message == "Activation preview only; nothing changed"
+    assert not any("EWW_synthetic" in line for line in interface.status_lines)
+    assert calls["run"] == 0

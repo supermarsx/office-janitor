@@ -692,6 +692,45 @@ class TUIActionsMixin:
             "This previews one current-user work/school license without resetting it."
         )
 
+    def _handle_outlook_scan(self) -> None:
+        """Show the same read-only Outlook scan findings as the CLI."""
+        from .outlook_scan import scan_outlook
+
+        self.progress_message = "Scanning Outlook configuration (read-only)..."
+        self._render()
+        try:
+            report = scan_outlook()
+        except (OSError, RuntimeError):
+            self._append_status("Outlook scan could not complete.")
+            self.progress_message = "Outlook scan failed"
+            return
+        self.progress_message = f"Outlook scan: {report['status']}"
+        self._append_status(self.progress_message)
+        for finding in report["findings"]:
+            self._append_status(str(finding))
+        self._append_status("Use diagnose --outlook-scan for the full JSON report.")
+
+    def _handle_activation_preview(self) -> None:
+        """Validate one exact ID without retention, tool execution, or reset."""
+        from .local_activation import is_supported_license_id
+
+        prompt = self.app_state.get("input", read_input_line)
+        try:
+            if not callable(prompt):
+                return
+            license_id = prompt("Exact Microsoft EWW_ license ID (empty to cancel): ").strip()
+        except (EOFError, OSError, KeyboardInterrupt):
+            license_id = ""
+        if not license_id:
+            self.progress_message = "Activation preview cancelled"
+        elif not is_supported_license_id(license_id):
+            self.progress_message = "Invalid work/school license ID; nothing changed"
+        else:
+            self.progress_message = "Activation preview only; nothing changed"
+            self._append_status("One current-user work/school license would need reactivation.")
+            self._append_status("Apply only from that user's non-elevated CLI session.")
+        self._append_status(self.progress_message)
+
     def _handle_license_status(self) -> None:
         """Display licensing status information."""
         from . import licensing

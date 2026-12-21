@@ -191,6 +191,8 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
         self._diagnose_nav = [
             NavigationItem("detect", "Detect Inventory", action=self._handle_detect),
             NavigationItem("diagnostics", "Run Diagnostics", action=self._handle_diagnostics),
+            NavigationItem("outlook_scan", "Outlook Configuration Scan", action=None),
+            NavigationItem("activation_preview", "Targeted Activation Preview", action=None),
             NavigationItem(
                 "license_status", "Licensing Status", action=self._handle_license_status
             ),
@@ -264,6 +266,8 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
             "targeted",
             "cleanup",
             "diagnostics",
+            "outlook_scan",
+            "activation_preview",
             "odt_presets",
             "odt_products",
             "odt_locales",
@@ -665,6 +669,9 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
                     self._activate_nav()
                 elif nav_name in {"run", "run_remove"}:
                     self._handle_run()
+                elif nav_name in {"outlook_scan", "activation_preview"}:
+                    self._activate_nav()
+                    self._handle_content_key("f10")
                 return
 
         self._handle_content_key(command)
@@ -706,6 +713,10 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
                 self._handle_cleanup_only()
             elif self.active_tab == "diagnostics":
                 self._handle_diagnostics()
+            elif self.active_tab == "outlook_scan":
+                self._handle_outlook_scan()
+            elif self.active_tab == "activation_preview":
+                self._handle_activation_preview()
             elif self.active_tab == "odt_install":
                 self._handle_odt_install(execute=True)
             elif self.active_tab == "odt_repair":
@@ -745,6 +756,10 @@ class OfficeJanitorTUI(TUIRendererMixin, TUIActionsMixin):
                 self._handle_cleanup_only()
             elif self.active_tab == "diagnostics":
                 self._handle_diagnostics()
+            elif self.active_tab == "outlook_scan":
+                self._handle_outlook_scan()
+            elif self.active_tab == "activation_preview":
+                self._handle_activation_preview()
             elif self.active_tab == "odt_install":
                 self._handle_odt_install(execute=True)
             elif self.active_tab == "odt_repair":

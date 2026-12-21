@@ -235,6 +235,10 @@ class TUIRendererMixin:
             return self._render_licensing_pane(width)
         if self.active_tab == "license_install":
             return self._render_license_install_pane(width)
+        if self.active_tab == "outlook_scan":
+            return ["Read-only classic Outlook configuration scan.", "Enter or F10 to scan."]
+        if self.active_tab == "activation_preview":
+            return ["Preview only; never resets activation.", "Enter or F10 to enter one ID."]
         if self.active_tab == "license_status":
             return self._render_license_status_pane(width)
         if self.active_tab == "run":

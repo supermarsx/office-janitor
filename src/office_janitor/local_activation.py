@@ -80,9 +80,14 @@ def _running_office(tasklist: Path) -> bool:
     return any(row[0].lower() in _OFFICE_APPS for row in rows)
 
 
+def is_supported_license_id(license_id: str) -> bool:
+    """Return whether the ID has the documented work/school license format."""
+    return _LICENSE_ID.fullmatch(license_id) is not None
+
+
 def reset_local_activation(license_id: str, *, apply: bool) -> int:
     """! @brief Preview or request reset of one current-user work/school license."""
-    if not _LICENSE_ID.fullmatch(license_id):
+    if not is_supported_license_id(license_id):
         print(
             "Provide the EWW_ license ID from Microsoft's vnextdiag.ps1 -action list.",
             file=sys.stderr,
