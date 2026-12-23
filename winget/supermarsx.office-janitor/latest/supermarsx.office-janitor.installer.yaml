@@ -1,13 +1,13 @@
 PackageIdentifier: supermarsx.office-janitor
-PackageVersion: 26.22
+PackageVersion: 26.23
 Platform:
   - Windows.Desktop
 MinimumOSVersion: 10.0.0.0
 InstallerType: portable
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/supermarsx/office-janitor/releases/download/26.22/office-janitor.exe
-    InstallerSha256: 4d46576f172c3ef08c9c19b543f61ffa1fab7a2187b2e694720b9293e1bd361c
+    InstallerUrl: https://github.com/supermarsx/office-janitor/releases/download/26.23/office-janitor.exe
+    InstallerSha256: eb523f99bb47d71d44f0c13ef2d69889370883539f30f12635d89a8eb911d6bb
     Commands:
       - office-janitor
 ManifestType: installer
