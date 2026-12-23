@@ -11,7 +11,7 @@ Install Microsoft Office with the Office Deployment Tool, repair Click-to-Run, o
 
 This capture shows a scrub already in progress. Start with a dry run on your own machine. See the [screenshot gallery](https://supermarsx.github.io/office-janitor/screenshots/) for the mode picker, presets, repair menu, dry-run plan, and diagnostics.
 
-> **26.22 download caution:** Avoid the interactive menu in this release. F10 can start the generic Run action even on a non-action screen, and live OffScrub can target all detected Office installations instead of just the selected ones. The fixes are on `main` and are not in the 26.22 downloads.
+> **26.22 download caution:** Avoid the interactive menu in this release. F10 can start the generic Run action even on a non-action screen, and live OffScrub can target all detected Office installations instead of just the selected ones. The fixes are on `main` and are not in the 26.22 downloads. Check the release tag before using an installer you previously downloaded.
 
 [![Download portable EXE](https://img.shields.io/badge/Download-Portable%20EXE-006776?style=for-the-badge)](https://github.com/supermarsx/office-janitor/releases/latest/download/office-janitor.exe)
 [![Download Setup EXE](https://img.shields.io/badge/Download-Setup%20EXE-006776?style=for-the-badge)](https://github.com/supermarsx/office-janitor/releases/latest/download/office-janitor-setup.exe)
