@@ -188,7 +188,8 @@ Enable with `--tui`. Renders a full‑screen terminal UI (stdlib‑only) using A
 
 **Controls:**
 
-- **Arrow keys / j k** navigate, **Space** toggle checkbox, **Enter** confirm, **Tab** cycle panes, **F10** start, **F1** help, **Q** quit.
+- **Arrow keys / j k** navigate, **Space** toggles a checkbox, **Enter** confirms, **Tab** cycles panes, **F1** opens help, and **Q** quits.
+- **F10** invokes only the current screen’s explicit action. On informational or non-action screens, it must never fall back to the generic Run action.
 - **Esc** backs out of dialogs; **/** opens inline filter in lists.
 
 **CLI options affecting TUI:**
