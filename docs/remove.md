@@ -15,47 +15,37 @@ Deep uninstall and cleanup for all Office versions (2003-2024, Microsoft 365).
 
 ### Automatic Removal
 
-Remove all detected Office installations:
+An unscoped live `remove` targets all detected Office installations. For troubleshooting, use a targeted preview instead of starting with a broad removal. The unscoped preview below is only for reviewing the broad plan; it does not authorize or lock a later run.
 
 ```powershell
-# ALWAYS preview first!
 office-janitor remove --dry-run
-
-# Execute with backup
-office-janitor remove --backup "C:\Backups\Office"
-
-# Silent unattended removal
-office-janitor remove --yes --quiet
-
-# Keep user data during removal
-office-janitor remove --keep-templates --keep-user-settings --keep-license
 ```
 
 ### Targeted Removal
 
-Remove specific Office versions:
+Preview with a selector that matches your inventory. A year or installer-type filter may still match multiple products. Use an exact release ID or product code when you need one product.
 
 ```powershell
 # Remove only Office 2016
-office-janitor remove --target 2016
+office-janitor remove --target 2016 --dry-run
 
 # Remove Microsoft 365 only
-office-janitor remove --target 365
+office-janitor remove --target 365 --dry-run
 
 # Remove Office 2019 including Visio/Project
-office-janitor remove --target 2019 --include visio,project
+office-janitor remove --target 2019 --include visio,project --dry-run
 
 # Remove only MSI-based Office
-office-janitor remove --msi-only
+office-janitor remove --msi-only --dry-run
 
 # Remove only Click-to-Run Office
-office-janitor remove --c2r-only
+office-janitor remove --c2r-only --dry-run
 
 # Remove specific MSI product by GUID
-office-janitor remove --product-code "{90160000-0011-0000-0000-0000000FF1CE}"
+office-janitor remove --product-code "{90160000-0011-0000-0000-0000000FF1CE}" --dry-run
 
 # Remove specific C2R release
-office-janitor remove --release-id O365ProPlusRetail
+office-janitor remove --release-id O365ProPlusRetail --dry-run
 ```
 
 ### Scrub Levels

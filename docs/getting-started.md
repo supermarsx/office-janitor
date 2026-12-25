@@ -27,7 +27,7 @@ Download the [SHA-256 checksum file](https://github.com/supermarsx/office-janito
 .\office-janitor.exe remove --dry-run
 ~~~
 
-Run `.\office-janitor.exe` with no arguments for the interactive menu. The rest of the guide uses `office-janitor`; substitute `.\office-janitor.exe` when running the downloaded file from its own directory.
+Use **Office Janitor 26.23 or later** before opening the interactive menu. Run `.\office-janitor.exe` with no arguments to open it. The rest of the guide uses `office-janitor`; substitute `.\office-janitor.exe` when running the downloaded file from its own directory.
 
 ## PowerShell one-liner (portable, Windows x64)
 
